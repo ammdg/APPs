@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Partidos</title>
+<meta name="description" content="Calendario de partidos del equipo en los Juegos Deportivos de Escuelas Católicas de Madrid.">
+<meta name="theme-color" content="#1d7a46">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Partidos">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⚽%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6f5; --panel: #ffffff; --texto: #15191a; --suave: #5f6b68; --borde: #e1e6e4;
+    --acento: #1d7a46; --acento-suave: #e3f2e9; --sobre-acento: #ffffff;
+    --aviso: #b26a00; --aviso-suave: #fff3df; --mal: #b3261e; --mal-suave: #fde8e6;
+    --sombra: 0 4px 18px rgba(20,30,25,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1211; --panel: #171c1b; --texto: #edf2f0; --suave: #9ba8a4; --borde: #27302e;
+      --acento: #4cc985; --acento-suave: #173325; --sobre-acento: #06140c;
+      --aviso: #f2b54a; --aviso-suave: #33270f; --mal: #ff8a80; --mal-suave: #3a1714;
+      --sombra: 0 4px 18px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1211; --panel: #171c1b; --texto: #edf2f0; --suave: #9ba8a4; --borde: #27302e;
+    --acento: #4cc985; --acento-suave: #173325; --sobre-acento: #06140c;
+    --aviso: #f2b54a; --aviso-suave: #33270f; --mal: #ff8a80; --mal-suave: #3a1714;
+    --sombra: 0 4px 18px rgba(0,0,0,.4);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--texto);
+    font: 15px/1.4 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-text-size-adjust: 100%; }
+  main { max-width: 640px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom)); }
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 4px 0 14px; }
+  h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  .sub { color: var(--suave); font-size: 13px; margin-top: 2px; }
+  h2 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 22px 4px 8px; }
+  button, select, .boton { font: inherit; color: inherit; }
+  .boton { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 14px; border-radius: 11px;
+    border: 1px solid var(--borde); background: var(--panel); color: var(--texto); font-weight: 600; font-size: 14px;
+    text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .boton.principal { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
+  .boton.peq { padding: 7px 10px; font-size: 13px; border-radius: 9px; }
+  .tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: 16px; box-shadow: var(--sombra); }
+
+  .proximo { padding: 16px; }
+  .proximo .etq { font-size: 12px; font-weight: 700; color: var(--acento); text-transform: uppercase; letter-spacing: .06em; }
+  .proximo .cuando { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin-top: 4px; }
+  .proximo .cuando small { font-size: 15px; font-weight: 600; color: var(--suave); letter-spacing: 0; }
+  .proximo .cuenta { color: var(--suave); font-size: 13px; }
+  .duelo { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 16px 0 12px; text-align: center; }
+  .duelo .eq { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; line-height: 1.2; }
+  .duelo .eq.mio { color: var(--acento); }
+  .duelo .vs { color: var(--suave); font-weight: 600; font-size: 13px; }
+  .escudo { width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 1px solid var(--borde); object-fit: contain; padding: 3px; }
+  .escudo.peq { width: 28px; height: 28px; padding: 2px; }
+  .lugar { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--borde); font-size: 13.5px; }
+  .lugar .txt { color: var(--suave); }
+  .lugar .txt b { color: var(--texto); font-weight: 600; display: block; }
+
+  .pestanas { display: flex; background: var(--panel); border: 1px solid var(--borde); border-radius: 11px; padding: 3px; gap: 3px; }
+  .pestanas button { flex: 1; border: 0; background: transparent; padding: 8px 6px; border-radius: 8px; font-weight: 600; font-size: 14px; color: var(--suave); cursor: pointer; }
+  .pestanas button[aria-pressed="true"] { background: var(--acento); color: var(--sobre-acento); }
+
+  .lista { display: flex; flex-direction: column; gap: 8px; }
+  .partido { display: grid; grid-template-columns: 62px 1fr; gap: 12px; padding: 12px 14px; }
+  .partido.pasado { opacity: .55; }
+  .partido .hora { text-align: center; border-right: 1px solid var(--borde); padding-right: 10px; display: flex; flex-direction: column; justify-content: center; }
+  .partido .hora .dia { font-size: 12px; color: var(--suave); text-transform: uppercase; font-weight: 600; }
+  .partido .hora .num { font-size: 20px; font-weight: 800; line-height: 1.1; }
+  .partido .hora .mes { font-size: 12px; color: var(--suave); text-transform: uppercase; }
+  .partido .hora .h { font-size: 13px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .partido .eqs { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .partido .linea { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; min-width: 0; }
+  .partido .linea span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .partido .linea.mio { color: var(--acento); font-weight: 800; }
+  .partido .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12.5px; color: var(--suave); margin-top: 3px; }
+  .partido .meta a { color: var(--acento); font-weight: 600; text-decoration: none; }
+  .chip { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+  .chip.local { background: var(--acento-suave); color: var(--acento); }
+  .chip.fuera { background: var(--borde); color: var(--texto); }
+  .chip.mod { background: var(--aviso-suave); color: var(--aviso); }
+  .chip.des { background: var(--mal-suave); color: var(--mal); }
+  .jornada-cab { display: flex; justify-content: space-between; align-items: baseline; margin: 18px 4px 6px; font-size: 13px; font-weight: 700; color: var(--suave); }
+  .jornada-cab.actual { color: var(--acento); }
+  .descansa { padding: 12px 14px; color: var(--suave); font-size: 14px; }
+
+  .acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .acciones .boton { flex: 1 1 auto; }
+  .equipo-sel { width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--borde); background: var(--panel); font-size: 15px; font-weight: 600; }
+  .pie { color: var(--suave); font-size: 12.5px; margin: 18px 4px 0; }
+  .pie a { color: var(--acento); }
+
+  .vacio { padding: 20px 18px; }
+  .vacio h2 { margin: 0 0 8px; color: var(--texto); text-transform: none; letter-spacing: -.01em; font-size: 18px; }
+  ol.pasos { margin: 8px 0 0; padding-left: 20px; }
+  ol.pasos li { margin: 8px 0; }
+  details { margin-top: 10px; }
+  details summary { cursor: pointer; font-weight: 700; padding: 14px 16px; list-style: none; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "›"; float: right; color: var(--suave); transition: transform .2s; }
+  details[open] summary::after { transform: rotate(90deg); }
+  details .cuerpo { padding: 0 16px 16px; font-size: 14px; }
+  textarea.codigo { width: 100%; height: 88px; font: 11px/1.3 ui-monospace, Menlo, monospace; border-radius: 9px; border: 1px solid var(--borde);
+    background: var(--bg); color: var(--texto); padding: 8px; resize: vertical; }
+  .aviso-caduco { background: var(--aviso-suave); color: var(--aviso); border-radius: 12px; padding: 10px 14px; font-size: 13.5px; font-weight: 600; margin-bottom: 12px; }
+  .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--texto); color: var(--bg);
+    padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 14px; box-shadow: var(--sombra); z-index: 10; max-width: calc(100% - 32px); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1 id="titulo">Partidos</h1>
+      <div class="sub" id="subtitulo">Juegos Deportivos · Escuelas Católicas de Madrid</div>
+    </div>
+  </header>
+
+  <div id="avisoCaduco" class="aviso-caduco" hidden></div>
+
+  <!-- Sin datos todavía -->
+  <section id="vacio" class="tarjeta vacio" hidden>
+    <h2>Carga el calendario</h2>
+    <p style="margin:0;color:var(--suave)">La web de Juegos Deportivos solo se puede leer desde tu móvil, así que los partidos
+      se traen con un botón (un marcador de Safari) que pulsas estando en esa web. Se instala una vez; abajo tienes cómo.</p>
+  </section>
+
+  <!-- Con datos -->
+  <section id="contenido" hidden>
+    <select id="equipo" class="equipo-sel" aria-label="Equipo"></select>
+    <h2 id="proximoTitulo">Próximo partido</h2>
+    <div id="proximo"></div>
+
+    <div class="acciones">
+      <button class="boton principal" id="btnCalendario" type="button">📅 Añadir al calendario</button>
+      <button class="boton" id="btnCompartir" type="button">Compartir</button>
+    </div>
+
+    <h2>Calendario</h2>
+    <div class="pestanas" role="group" aria-label="Vista">
+      <button type="button" data-vista="equipo" aria-pressed="true">Mi equipo</button>
+      <button type="button" data-vista="grupo" aria-pressed="false">Todo el grupo</button>
+    </div>
+    <div id="lista" class="lista" style="margin-top:10px"></div>
+  </section>
+
+  <h2>Actualizar</h2>
+  <div class="tarjeta" style="padding:14px 16px">
+    <div style="font-size:14px">Abre el calendario en la web oficial con tu grupo elegido y pulsa el marcador <b>«Actualizar partidos»</b>.</div>
+    <div class="acciones">
+      <a class="boton principal" href="https://juegosdeportivos.ecmadrid.org/Calendarios/CalendarioTemporada">Abrir web del calendario</a>
+    </div>
+  </div>
+
+  <details class="tarjeta" id="instalar">
+    <summary>Instalar el marcador «Actualizar partidos»</summary>
+    <div class="cuerpo">
+      <b>En el iPhone (Safari)</b>
+      <ol class="pasos">
+        <li>Pulsa <b>Copiar código</b>.
+          <div class="acciones"><button class="boton peq principal" id="btnCopiar" type="button">Copiar código</button></div>
+        </li>
+        <li>Con esta página abierta, pulsa <b>Compartir</b> (el cuadrado con la flecha) → <b>Añadir marcador</b>. Guárdalo en <b>Favoritos</b>.</li>
+        <li>Abre los marcadores (el icono del libro) → <b>Editar</b> → toca el marcador que acabas de crear.
+          Cambia el nombre a <b>Actualizar partidos</b>, borra la dirección y <b>pega el código</b>. Pulsa OK.</li>
+        <li>Para actualizar: abre la <a href="https://juegosdeportivos.ecmadrid.org/Calendarios/CalendarioTemporada">web del calendario</a>,
+          elige Deporte, Competición y Grupo (la web lo recuerda para la próxima vez), espera a que salgan los partidos
+          y abre el marcador. Truco: escribe «Actualizar» en la barra de direcciones y sale como sugerencia.</li>
+      </ol>
+      <b>En un ordenador</b>
+      <p style="margin:6px 0">Arrastra este enlace a la barra de marcadores: <a id="enlaceMarcador" class="boton peq" href="#">⚽ Actualizar partidos</a></p>
+      <details>
+        <summary style="padding:6px 0;font-weight:600;font-size:13px">Ver el código</summary>
+        <textarea class="codigo" id="codigo" readonly></textarea>
+      </details>
+    </div>
+  </details>
+
+  <p class="pie" id="pie"></p>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  var CLAVE = 'partidos.v1', CLAVE_EQUIPO = 'partidos.equipo';
+  var ORIGEN = 'https://juegosdeportivos.ecmadrid.org';
+  var DESPROGRAMADO = 12; // Id del estado «Desprogramado» en la web oficial
+  var DIAS = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
+  var MESES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+  var DIAS_LARGOS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  var $ = function (id) { return document.getElementById(id); };
+  var vista = 'equipo';
+  var datos = null;
+
+  function leerLS(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function escribirLS(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(t) { var el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(function () { el.hidden = true; }, 3500); }
+
+  // ---------- Datos ----------
+  function decodificar(b64) {
+    b64 = b64.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  function codificar(obj) {
+    var bytes = new TextEncoder().encode(JSON.stringify(obj)), bin = '';
+    for (var i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function valido(d) { return d && d.v === 1 && Array.isArray(d.partidos) && Array.isArray(d.jornadas); }
+
+  function importarDesdeHash() {
+    var m = location.hash.match(/^#datos=([A-Za-z0-9_-]+)/);
+    if (!m) return;
+    try {
+      var d = decodificar(m[1]);
+      if (!valido(d)) throw new Error('formato');
+      datos = d;
+      escribirLS(CLAVE, JSON.stringify(d));
+      toast('Calendario actualizado: ' + d.partidos.length + ' partidos');
+    } catch (e) {
+      toast('No se pudieron leer los datos del enlace');
+    }
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  // Fecha guardada como «AAAA-MM-DDTHH:MM» en hora de Madrid (la del móvil que la leyó).
+  function aFecha(s) { if (!s) return null; var p = s.split(/[-T:]/).map(Number); return new Date(p[0], p[1] - 1, p[2], p[3] || 0, p[4] || 0); }
+  function tieneHora(s) { return !!s && !/T00:00$/.test(s); }
+  function hora(s) { return tieneHora(s) ? s.slice(11, 16) : 'Hora por confirmar'; }
+
+  function equipos() {
+    var vistos = {};
+    datos.partidos.forEach(function (p) { if (p.il && p.l) vistos[p.l] = p.el; if (p.iv && p.v) vistos[p.v] = p.ev; });
+    return Object.keys(vistos).sort(function (a, b) { return a.localeCompare(b, 'es'); }).map(function (n) { return { nombre: n, escudo: vistos[n] }; });
+  }
+  function equipoElegido() {
+    var lista = equipos().map(function (e) { return e.nombre; });
+    var g = leerLS(CLAVE_EQUIPO);
+    if (g && lista.indexOf(g) >= 0) return g;
+    var porDefecto = lista.filter(function (n) { return /MAESTRO/i.test(n) && /VERDE/i.test(n); })[0];
+    return porDefecto || lista[0] || '';
+  }
+  function juega(p, eq) { return p.l === eq || p.v === eq; }
+  function esDescanso(p) { return !p.il || !p.iv; }
+  function desprogramado(p) { return p.est === DESPROGRAMADO; }
+
+  function partidosEquipo(eq) {
+    return datos.partidos.filter(function (p) { return juega(p, eq); }).sort(function (a, b) { return a.j - b.j || String(a.f).localeCompare(String(b.f)); });
+  }
+  function proximo(eq) {
+    var ahora = Date.now() - 2 * 3600 * 1000; // un partido sigue siendo «próximo» hasta 2 h después de empezar
+    return partidosEquipo(eq).filter(function (p) {
+      if (esDescanso(p) || desprogramado(p) || !p.f) return false;
+      var f = aFecha(p.f); if (!tieneHora(p.f)) f.setHours(23, 59);
+      return f.getTime() >= ahora;
+    })[0] || null;
+  }
+
+  // ---------- Pintar ----------
+  function imgEscudo(url, peq) {
+    return url ? '<img class="escudo' + (peq ? ' peq' : '') + '" src="' + esc(url) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">' :
+      '<span class="escudo' + (peq ? ' peq' : '') + '" style="display:inline-block"></span>';
+  }
+  function urlMapa(p) {
+    if (p.lat && p.lon) return 'https://maps.apple.com/?ll=' + p.lat + ',' + p.lon + '&q=' + encodeURIComponent(p.campo || p.dir || 'Campo');
+    if (p.dir) return 'https://maps.apple.com/?q=' + encodeURIComponent(p.dir);
+    return '';
+  }
+  function chips(p, eq) {
+    var h = '';
+    if (eq && juega(p, eq) && !esDescanso(p)) h += p.l === eq ? '<span class="chip local">LOCAL</span>' : '<span class="chip fuera">FUERA</span>';
+    if (desprogramado(p)) h += '<span class="chip des">DESPROGRAMADO</span>';
+    else if (p.mod) h += '<span class="chip mod">MODIFICADO</span>';
+    return h;
+  }
+  function textoCuenta(f) {
+    var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    var d = new Date(f); d.setHours(0, 0, 0, 0);
+    var n = Math.round((d - hoy) / 86400000);
+    if (n === 0) return 'Hoy';
+    if (n === 1) return 'Mañana';
+    if (n > 1) return 'Dentro de ' + n + ' días';
+    return '';
+  }
+
+  function pintarProximo(eq) {
+    var p = proximo(eq), cont = $('proximo');
+    if (!p) { cont.innerHTML = '<div class="tarjeta proximo"><div class="cuenta">No hay más partidos programados en los datos cargados.</div></div>'; return; }
+    var f = aFecha(p.f), mapa = urlMapa(p);
+    var ini = DIAS_LARGOS[f.getDay()];
+    cont.innerHTML =
+      '<div class="tarjeta proximo">' +
+        '<div class="etq">Jornada ' + esc(p.j) + ' · ' + esc(textoCuenta(f)) + '</div>' +
+        '<div class="cuando">' + esc(hora(p.f)) + ' <small>' + esc(ini.charAt(0).toUpperCase() + ini.slice(1)) + ' ' + f.getDate() + ' de ' +
+          esc(f.toLocaleDateString('es-ES', { month: 'long' })) + '</small></div>' +
+        '<div class="duelo">' +
+          '<div class="eq' + (p.l === eq ? ' mio' : '') + '">' + imgEscudo(p.el) + '<span>' + esc(p.l) + '</span></div>' +
+          '<div class="vs">vs</div>' +
+          '<div class="eq' + (p.v === eq ? ' mio' : '') + '">' + imgEscudo(p.ev) + '<span>' + esc(p.v) + '</span></div>' +
+        '</div>' +
+        '<div class="lugar"><div class="txt">' + chips(p, eq) + (p.campo ? '<b>' + esc(p.campo) + '</b>' : '') + esc(p.dir || 'Sin campo asignado') + '</div>' +
+          (mapa ? '<a class="boton peq" href="' + esc(mapa) + '" target="_blank" rel="noopener">📍 Cómo llegar</a>' : '') + '</div>' +
+      '</div>';
+  }
+
+  function filaPartido(p, eq) {
+    var f = aFecha(p.f), ahora = new Date(), mapa = urlMapa(p);
+    var pasado = f && (tieneHora(p.f) ? f.getTime() + 2 * 3600 * 1000 : new Date(f.getFullYear(), f.getMonth(), f.getDate() + 1).getTime()) < ahora.getTime();
+    if (esDescanso(p)) {
+      var quien = p.il ? p.l : p.v;
+      return '<div class="tarjeta descansa' + (pasado ? ' pasado' : '') + '">😴 <b>' + esc(quien) + '</b> descansa</div>';
+    }
+    var hora_ = desprogramado(p) ? '--:--' : (p.f ? hora(p.f).replace('Hora por confirmar', '--:--') : '--:--');
+    return '<div class="tarjeta partido' + (pasado ? ' pasado' : '') + '">' +
+      '<div class="hora">' + (f ? '<span class="dia">' + DIAS[f.getDay()] + '</span><span class="num">' + f.getDate() + '</span><span class="mes">' + MESES[f.getMonth()] + '</span>' : '<span class="dia">Sin fecha</span>') +
+        '<span class="h">' + esc(hora_) + '</span></div>' +
+      '<div class="eqs">' +
+        '<div class="linea' + (p.l === eq ? ' mio' : '') + '">' + imgEscudo(p.el, true) + '<span>' + esc(p.l) + '</span></div>' +
+        '<div class="linea' + (p.v === eq ? ' mio' : '') + '">' + imgEscudo(p.ev, true) + '<span>' + esc(p.v) + '</span></div>' +
+        '<div class="meta">' + chips(p, eq) + '<span>' + esc(p.campo ? p.campo + ' · ' : '') + esc(p.dir || 'Sin campo asignado') + '</span>' +
+          (mapa ? '<a href="' + esc(mapa) + '" target="_blank" rel="noopener">Mapa</a>' : '') + '</div>' +
+      '</div></div>';
+  }
+
+  function pintarLista(eq) {
+    var html = '', prox = proximo(eq);
+    if (vista === 'equipo') {
+      var ps = partidosEquipo(eq);
+      if (!ps.length) html = '<div class="tarjeta descansa">No hay partidos de este equipo en los datos cargados.</div>';
+      ps.forEach(function (p) { html += '<div class="jornada-cab' + (prox && prox.id === p.id ? ' actual' : '') + '"><span>Jornada ' + esc(p.j) + '</span></div>' + filaPartido(p, eq); });
+    } else {
+      datos.jornadas.slice().sort(function (a, b) { return a.n - b.n; }).forEach(function (jo) {
+        var ps = datos.partidos.filter(function (p) { return p.j === jo.n; }).sort(function (a, b) { return esDescanso(a) - esDescanso(b) || String(a.f).localeCompare(String(b.f)); });
+        var actual = prox && prox.j === jo.n;
+        var fj = aFecha(jo.f);
+        html += '<div class="jornada-cab' + (actual ? ' actual' : '') + '"><span>Jornada ' + esc(jo.n) + '</span><span>' +
+          (fj ? esc(fj.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })) : '') + '</span></div>';
+        if (!ps.length) html += '<div class="tarjeta descansa">Sin partidos</div>';
+        ps.forEach(function (p) { html += filaPartido(p, eq); });
+      });
+    }
+    $('lista').innerHTML = html;
+  }
+
+  function pintar() {
+    var hay = valido(datos);
+    $('vacio').hidden = hay;
+    $('contenido').hidden = !hay;
+    $('instalar').open = !hay;
+    if (!hay) { $('pie').textContent = ''; return; }
+    var eq = equipoElegido();
+    var sel = $('equipo');
+    sel.innerHTML = equipos().map(function (e) { return '<option' + (e.nombre === eq ? ' selected' : '') + '>' + esc(e.nombre) + '</option>'; }).join('');
+    var s = datos.sel || {};
+    $('titulo').textContent = 'Partidos';
+    $('subtitulo').textContent = [s.deporte, s.competicion, s.categoria, s.grupo].filter(Boolean).join(' · ');
+    pintarProximo(eq);
+    pintarLista(eq);
+    var at = new Date(datos.at);
+    var dias = (Date.now() - at) / 86400000;
+    $('pie').innerHTML = 'Datos leídos de <a href="' + ORIGEN + '/Calendarios/CalendarioTemporada">juegosdeportivos.ecmadrid.org</a> el ' +
+      esc(at.toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })) +
+      '. Los cambios de última hora solo aparecen al actualizar.';
+    var av = $('avisoCaduco');
+    av.hidden = dias < 4;
+    av.textContent = 'Los datos tienen ' + Math.floor(dias) + ' días: actualízalos por si ha cambiado algún horario.';
+  }
+
+  // ---------- Calendario (.ics) ----------
+  function icsFecha(s) { return s.replace(/[-:]/g, '').slice(0, 13) + '00'; }
+  function icsTexto(t) { return String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+  function plegar(l) { var out = []; while (l.length > 74) { out.push(l.slice(0, 74)); l = ' ' + l.slice(74); } out.push(l); return out.join('\r\n'); }
+  function generarIcs(eq) {
+    var ahora = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    var lineas = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//APPs//Partidos//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Partidos ' + icsTexto(eq)];
+    partidosEquipo(eq).forEach(function (p) {
+      if (esDescanso(p) || desprogramado(p) || !p.f) return;
+      var ev = ['BEGIN:VEVENT', 'UID:ecm-' + p.id + '@partidos.apps', 'DTSTAMP:' + ahora];
+      if (tieneHora(p.f)) {
+        var fin = aFecha(p.f); fin.setHours(fin.getHours() + 1);
+        var pad = function (n) { return String(n).padStart(2, '0'); };
+        ev.push('DTSTART:' + icsFecha(p.f));
+        ev.push('DTEND:' + fin.getFullYear() + pad(fin.getMonth() + 1) + pad(fin.getDate()) + 'T' + pad(fin.getHours()) + pad(fin.getMinutes()) + '00');
+      } else {
+        var d = aFecha(p.f), d2 = new Date(d); d2.setDate(d2.getDate() + 1);
+        var ymd = function (x) { return x.getFullYear() + String(x.getMonth() + 1).padStart(2, '0') + String(x.getDate()).padStart(2, '0'); };
+        ev.push('DTSTART;VALUE=DATE:' + ymd(d)); ev.push('DTEND;VALUE=DATE:' + ymd(d2));
+      }
+      ev.push('SUMMARY:' + icsTexto('⚽ ' + p.l + ' - ' + p.v));
+      if (p.dir || p.campo) ev.push('LOCATION:' + icsTexto([p.dir, p.campo].filter(Boolean).join(' · ')));
+      ev.push('DESCRIPTION:' + icsTexto('Jornada ' + p.j + (tieneHora(p.f) ? '' : ' · hora por confirmar') + (urlMapa(p) ? '\n' + urlMapa(p) : '')));
+      ev.push('END:VEVENT');
+      lineas = lineas.concat(ev);
+    });
+    lineas.push('END:VCALENDAR');
+    return lineas.map(plegar).join('\r\n') + '\r\n';
+  }
+
+  // ---------- Marcador ----------
+  var codigoMarcador = '';
+  function prepararMarcador() {
+    fetch('marcador.js', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(); return r.text(); }).then(function (src) {
+      var limpio = src.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean).join(' ');
+      codigoMarcador = 'javascript:' + encodeURIComponent(limpio);
+      $('codigo').value = codigoMarcador;
+      $('enlaceMarcador').href = codigoMarcador;
+    }).catch(function () { $('codigo').value = 'No se pudo cargar marcador.js'; });
+  }
+
+  // ---------- Eventos ----------
+  $('equipo').addEventListener('change', function (e) { escribirLS(CLAVE_EQUIPO, e.target.value); pintar(); });
+  document.querySelectorAll('.pestanas button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      vista = b.dataset.vista;
+      document.querySelectorAll('.pestanas button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      pintarLista(equipoElegido());
+    });
+  });
+  $('btnCalendario').addEventListener('click', function () {
+    var eq = equipoElegido();
+    var blob = new Blob([generarIcs(eq)], { type: 'text/calendar;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'partidos.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+  });
+  $('btnCompartir').addEventListener('click', function () {
+    var url = location.origin + location.pathname + '#datos=' + codificar(datos);
+    var titulo = 'Partidos ' + equipoElegido();
+    if (navigator.share) { navigator.share({ title: titulo, url: url }).catch(function () {}); return; }
+    navigator.clipboard.writeText(url).then(function () { toast('Enlace copiado (incluye el calendario)'); }, function () { prompt('Copia este enlace:', url); });
+  });
+  $('btnCopiar').addEventListener('click', function () {
+    if (!codigoMarcador) return;
+    navigator.clipboard.writeText(codigoMarcador).then(function () { toast('Código copiado. Pégalo como dirección del marcador.'); },
+      function () { var t = $('codigo'); t.closest('details').open = true; t.focus(); t.select(); toast('Selecciona y copia el código'); });
+  });
+  window.addEventListener('hashchange', function () { importarDesdeHash(); pintar(); });
+
+  // ---------- Inicio ----------
+  try { var g = JSON.parse(leerLS(CLAVE) || 'null'); if (valido(g)) datos = g; } catch (e) {}
+  importarDesdeHash();
+  pintar();
+  prepararMarcador();
+})();
+</script>
+</body>
+</html>
