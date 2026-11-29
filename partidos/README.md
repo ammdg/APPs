@@ -26,7 +26,12 @@ ordenador de casa sí funciona. Por eso los datos se leen **desde el navegador**
 - `index.html`: guarda los datos en el `localStorage` del navegador (clave `partidos.v1`, y el
   equipo elegido en `partidos.equipo`) y muestra:
   - el próximo partido (fecha, hora, rival, local o fuera, campo y enlace al mapa);
-  - el calendario del equipo o de todo el grupo, con descansos y avisos de *desprogramado* o *modificado*;
+  - «Calendario»: solo los partidos pendientes (un partido pasa a jugado 2 h después de su hora;
+    sin hora, al acabar el día), del equipo o de todo el grupo, con descansos y avisos de
+    *desprogramado* o *modificado*;
+  - «Resultados»: los partidos ya jugados, del más reciente al más antiguo. El marcador guarda los
+    campos de la web que parezcan un resultado (goles, tanteo…) y, si hay un par «…Local» /
+    «…Visitante», se muestra el marcador. Al pie, «Datos que da la web» lista los campos recibidos;
   - «Añadir al calendario»: un `.ics` con los partidos del equipo (1 hora por partido; si no
     hay hora, día completo). Si se importa otra vez, el calendario del iPhone puede duplicarlos;
   - «Compartir»: un enlace con el calendario incluido, para abrirlo en otro móvil.
@@ -38,4 +43,5 @@ ordenador de casa sí funciona. Por eso los datos se leen **desde el navegador**
 - No es una API oficial: si la web cambia, el marcador puede dejar de funcionar.
 - Los datos no se actualizan solos: solo cuando se pulsa el marcador. La app avisa si tienen más de 4 días.
 - La web oficial marca con 00:00 los partidos sin hora; aquí salen como «Hora por confirmar».
-- Los resultados y la clasificación no se leen: esa página de la web no se ha revisado.
+- La clasificación aún no se lee: falta localizar en qué página de la web se publica.
+- No se sabe si la API del calendario incluye los goles; si no, «Resultados» solo lista los partidos jugados.
