@@ -78,12 +78,15 @@
   .partido .linea { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; min-width: 0; }
   .partido .linea span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .partido .linea.mio { color: var(--acento); font-weight: 800; }
-  .partido .goles { margin-left: auto; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; padding-left: 8px; }
+  .partido .goles { margin-left: auto; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; padding-left: 8px; color: var(--suave); }
+  .partido .goles.gan { color: var(--texto); }
   .partido .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12.5px; color: var(--suave); margin-top: 3px; }
   .partido .meta a { color: var(--acento); font-weight: 600; text-decoration: none; }
   .chip { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .02em; }
   .chip.local { background: var(--acento-suave); color: var(--acento); }
   .chip.fuera { background: var(--borde); color: var(--texto); }
+  .chip.gana { background: var(--acento); color: var(--sobre-acento); }
+  .chip.pierde { background: var(--mal-suave); color: var(--mal); }
   .chip.mod { background: var(--aviso-suave); color: var(--aviso); }
   .chip.des { background: var(--mal-suave); color: var(--mal); }
   .jornada-cab { display: flex; justify-content: space-between; align-items: baseline; margin: 18px 4px 6px; font-size: 13px; font-weight: 700; color: var(--suave); }
@@ -331,9 +334,9 @@
       '<div class="hora">' + (f ? '<span class="dia">' + DIAS[f.getDay()] + '</span><span class="num">' + f.getDate() + '</span><span class="mes">' + MESES[f.getMonth()] + '</span>' : '<span class="dia">Sin fecha</span>') +
         '<span class="h">' + esc(hora_) + '</span></div>' +
       '<div class="eqs">' +
-        '<div class="linea' + (p.l === eq ? ' mio' : '') + '">' + imgEscudo(p.el, true) + '<span>' + esc(p.l) + '</span>' + (m ? '<b class="goles">' + m.l + '</b>' : '') + '</div>' +
-        '<div class="linea' + (p.v === eq ? ' mio' : '') + '">' + imgEscudo(p.ev, true) + '<span>' + esc(p.v) + '</span>' + (m ? '<b class="goles">' + m.v + '</b>' : '') + '</div>' +
-        '<div class="meta">' + chips(p, eq) + '<span>' + esc(p.campo ? p.campo + ' · ' : '') + esc(p.dir || 'Sin campo asignado') + '</span>' +
+        '<div class="linea' + (p.l === eq ? ' mio' : '') + '">' + imgEscudo(p.el, true) + '<span>' + esc(p.l) + '</span>' + (m ? '<b class="goles' + (p.gan && p.gan === p.il ? ' gan' : '') + '">' + esc(m.l) + '</b>' : '') + '</div>' +
+        '<div class="linea' + (p.v === eq ? ' mio' : '') + '">' + imgEscudo(p.ev, true) + '<span>' + esc(p.v) + '</span>' + (m ? '<b class="goles' + (p.gan && p.gan === p.iv ? ' gan' : '') + '">' + esc(m.v) + '</b>' : '') + '</div>' +
+        '<div class="meta">' + veredicto(p, eq) + chips(p, eq) + (seccion === 'resultados' && !m && !desprogramado(p) ? '<span class="chip fuera">SIN RESULTADO</span>' : '') + '<span>' + esc(p.campo ? p.campo + ' · ' : '') + esc(p.dir || 'Sin campo asignado') + '</span>' +
           (mapa ? '<a href="' + esc(mapa) + '" target="_blank" rel="noopener">Mapa</a>' : '') + '</div>' +
       '</div></div>';
   }
@@ -351,13 +354,17 @@
     var fin = tieneHora(s) ? f.getTime() + 2 * 3600 * 1000 : new Date(f.getFullYear(), f.getMonth(), f.getDate() + 1).getTime();
     return fin < Date.now();
   }
-  // El marcador guarda en p.res los campos de la web que parecen un resultado. Si hay un par
-  // «...Local» / «...Visitante» numérico, se muestra como marcador.
+  // Resultado leído de la API de resultados de la web (p.rl / p.rv, goles local y visitante).
   function marcador(p) {
-    var r = p.res; if (!r) return null;
-    var kl = Object.keys(r).filter(function (k) { return /local/i.test(k) && r[k] !== null && r[k] !== '' && !isNaN(r[k]); })[0];
-    var kv = Object.keys(r).filter(function (k) { return /visit/i.test(k) && r[k] !== null && r[k] !== '' && !isNaN(r[k]); })[0];
-    return kl && kv ? { l: Number(r[kl]), v: Number(r[kv]) } : null;
+    if (p.rl == null || p.rv == null || p.rl === '' || p.rv === '') return null;
+    return { l: p.rl, v: p.rv };
+  }
+  // Victoria / empate / derrota del equipo elegido, según el marcador.
+  function veredicto(p, eq) {
+    var m = marcador(p); if (!m || !juega(p, eq)) return '';
+    var a = Number(m.l), b = Number(m.v); if (isNaN(a) || isNaN(b)) return '';
+    if (p.v === eq) { var x = a; a = b; b = x; }
+    return a > b ? '<span class="chip gana">GANADO</span>' : a < b ? '<span class="chip pierde">PERDIDO</span>' : '<span class="chip fuera">EMPATE</span>';
   }
   function cabJornada(n, f, actual) {
     var fj = aFecha(f);
@@ -391,8 +398,8 @@
     if (c.hidden) return;
     var hayMarcadores = datos.partidos.some(function (p) { return marcador(p); });
     c.innerHTML = '<div class="tarjeta descansa" style="margin-bottom:10px">' +
-      (hayMarcadores ? '' : 'Los resultados todavía no se pueden leer: la página del calendario de la web oficial no los publica. ') +
-      'La clasificación se añadirá cuando sepamos de qué página de la web sacarla.</div>';
+      (hayMarcadores ? '' : 'Aún no hay resultados en los datos cargados. Si ya se ha jugado alguna jornada, vuelve a pulsar el marcador «Actualizar partidos» (versión nueva). ') +
+      'La clasificación se añadirá cuando tengamos la página de la web donde se publica.</div>';
   }
 
   function pintar() {
@@ -415,7 +422,7 @@
     $('pie').innerHTML = 'Datos leídos de <a href="' + ORIGEN + '/Calendarios/CalendarioTemporada">juegosdeportivos.ecmadrid.org</a> el ' +
       esc(at.toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })) +
       '. Los cambios de última hora solo aparecen al actualizar.' +
-      (datos.campos ? '<details style="margin-top:6px"><summary style="cursor:pointer">Datos que da la web</summary>' + esc(datos.campos.join(', ')) + '</details>' : '');
+      '';
     var av = $('avisoCaduco');
     av.hidden = dias < 4;
     av.textContent = 'Los datos tienen ' + Math.floor(dias) + ' días: actualízalos por si ha cambiado algún horario.';

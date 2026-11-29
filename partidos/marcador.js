@@ -53,22 +53,12 @@
     if (!u) return '';
     try { return new URL(u, location.origin).href; } catch (e) { return ''; }
   }
-  /* Campos que parecen un resultado (goles, tanteo, marcador…). Se guardan tal cual por si la web los publica. */
-  function resultado(it) {
-    var r = {}, n = 0;
-    Object.keys(it).forEach(function (k) {
-      var v = it[k];
-      if (/gol|result|tanteo|punt|marcador|score/i.test(k) && (typeof v === 'number' || typeof v === 'string')) { r[k] = v; n++; }
-    });
-    return n ? r : undefined;
-  }
-  var campos = {};
   try {
     var base = { IdDeporte: dep.id, IdCompeticion: com.id, IdCategoria: cat.id, IdGrupo: gru.id };
     var info = await leer('/Calendarios/ObtenerDatosJornadaGrupo', Object.assign({}, base, { IdJornada: 0, IdEquipo: 0 }));
     var jornadas = (info && info.jornadas) || [];
     if (!jornadas.length) throw new Error('La web no devolvió jornadas para este grupo.');
-    var partidos = [];
+    var partidos = [], nRes = 0, fallosRes = 0;
     for (var k = 0; k < jornadas.length; k++) {
       var jo = jornadas[k];
       aviso.textContent = 'Leyendo jornada ' + (k + 1) + ' de ' + jornadas.length + '…';
@@ -84,11 +74,23 @@
           dir: [c.Direccion, [c.CP, c.Municipio].filter(Boolean).join(' - ')].filter(Boolean).join(', '),
           lat: it.Latitud || null, lon: it.Longitud || null,
           est: it.IdEstadoPartido || 0,
-          mod: !!(it.CambioAdministrador || (it.SolicitudesModificaciones || []).some(function (s) { return s.IdEstadoSolicitud === 6; })),
-          res: resultado(it)
+          mod: !!(it.CambioAdministrador || (it.SolicitudesModificaciones || []).some(function (s) { return s.IdEstadoSolicitud === 6; }))
         });
-        Object.keys(it).forEach(function (k) { campos[k] = 1; });
       });
+      /* Resultados de la jornada (solo si ya ha empezado): misma API que la página «Resultados» de la web. */
+      if (!jo.Fecha || new Date(jo.Fecha).getTime() <= Date.now() + 86400000) {
+        try {
+          var rr = await leer('/api/JornadaResultadosPorGrupo?action=ObtenerResultadosGrupoListado', { IdGrupo: gru.id, IdJornada: jo.Id, IdEquipo: 0 });
+          var lr = Array.isArray(rr) ? rr : ((rr && (rr.data || rr.items)) || []);
+          lr.forEach(function (x) {
+            if (x.ResultadoEquipoLocal == null && x.ResultadoEquipoVisitante == null) return;
+            var p = partidos.filter(function (q) { return q.j === jo.NumeroJornada && (q.id === x.Id || (q.il === x.IdEquipoLocal && q.iv === x.IdEquipoVisitante)); })[0];
+            if (!p) return;
+            p.rl = x.ResultadoEquipoLocal; p.rv = x.ResultadoEquipoVisitante; p.gan = x.IdEquipoGanador || 0;
+            nRes++;
+          });
+        } catch (e) { fallosRes++; }
+      }
     }
     var datos = {
       v: 1, at: new Date().toISOString(),
@@ -96,13 +98,13 @@
       ids: base,
       jornadas: jornadas.map(function (x) { return { id: x.Id, n: x.NumeroJornada, f: fecha(x.Fecha) }; }),
       partidos: partidos,
-      campos: Object.keys(campos).sort()
+      resultados: { leidos: nRes, fallos: fallosRes }
     };
     var bytes = new TextEncoder().encode(JSON.stringify(datos));
     var bin = '';
     for (var b = 0; b < bytes.length; b += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(b, b + 8192));
     var b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    aviso.textContent = partidos.length + ' partidos leídos. Abriendo la app…';
+    aviso.textContent = partidos.length + ' partidos y ' + nRes + ' resultados leídos. Abriendo la app…';
     location.href = APP + H + 'datos=' + b64;
   } catch (e) {
     aviso.remove();
