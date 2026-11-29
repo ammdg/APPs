@@ -53,6 +53,16 @@
     if (!u) return '';
     try { return new URL(u, location.origin).href; } catch (e) { return ''; }
   }
+  /* Campos que parecen un resultado (goles, tanteo, marcador…). Se guardan tal cual por si la web los publica. */
+  function resultado(it) {
+    var r = {}, n = 0;
+    Object.keys(it).forEach(function (k) {
+      var v = it[k];
+      if (/gol|result|tanteo|punt|marcador|score/i.test(k) && (typeof v === 'number' || typeof v === 'string')) { r[k] = v; n++; }
+    });
+    return n ? r : undefined;
+  }
+  var campos = {};
   try {
     var base = { IdDeporte: dep.id, IdCompeticion: com.id, IdCategoria: cat.id, IdGrupo: gru.id };
     var info = await leer('/Calendarios/ObtenerDatosJornadaGrupo', Object.assign({}, base, { IdJornada: 0, IdEquipo: 0 }));
@@ -74,8 +84,10 @@
           dir: [c.Direccion, [c.CP, c.Municipio].filter(Boolean).join(' - ')].filter(Boolean).join(', '),
           lat: it.Latitud || null, lon: it.Longitud || null,
           est: it.IdEstadoPartido || 0,
-          mod: !!(it.CambioAdministrador || (it.SolicitudesModificaciones || []).some(function (s) { return s.IdEstadoSolicitud === 6; }))
+          mod: !!(it.CambioAdministrador || (it.SolicitudesModificaciones || []).some(function (s) { return s.IdEstadoSolicitud === 6; })),
+          res: resultado(it)
         });
+        Object.keys(it).forEach(function (k) { campos[k] = 1; });
       });
     }
     var datos = {
@@ -83,7 +95,8 @@
       sel: { temporada: tem.nombre, deporte: dep.nombre, competicion: com.nombre, categoria: cat.id > 0 ? cat.nombre : '', grupo: gru.nombre },
       ids: base,
       jornadas: jornadas.map(function (x) { return { id: x.Id, n: x.NumeroJornada, f: fecha(x.Fecha) }; }),
-      partidos: partidos
+      partidos: partidos,
+      campos: Object.keys(campos).sort()
     };
     var bytes = new TextEncoder().encode(JSON.stringify(datos));
     var bin = '';
