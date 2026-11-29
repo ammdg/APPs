@@ -446,8 +446,7 @@
     var dias = (Date.now() - at) / 86400000;
     $('pie').innerHTML = 'Datos leídos de <a href="' + ORIGEN + '/Calendarios/CalendarioTemporada">juegosdeportivos.ecmadrid.org</a> el ' +
       esc(at.toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })) +
-      '. Los cambios de última hora solo aparecen al actualizar.' +
-      '';
+      (datos.origen === 'servidor' ? ' (actualización automática cada 2 horas, de 7:00 a 23:00).' : ' con el marcador. Los cambios de última hora solo aparecen al actualizar.');
     var av = $('avisoCaduco');
     av.hidden = dias < 4;
     av.textContent = 'Los datos tienen ' + Math.floor(dias) + ' días: actualízalos por si ha cambiado algún horario.';
@@ -539,6 +538,21 @@
   importarDesdeHash();
   pintar();
   prepararMarcador();
+  cargarDelServidor();
+  // Al volver a la app (p. ej. desde otra app del iPhone) se mira si hay datos nuevos.
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) cargarDelServidor(); });
+
+  // Datos que sube el servidor de Madrid (partidos/datos.json). Se usan si son más recientes
+  // que los que hay en el navegador (los del marcador siguen valiendo como respaldo).
+  function cargarDelServidor() {
+    fetch('datos.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!valido(d)) return;
+      if (datos && new Date(datos.at) >= new Date(d.at)) return;
+      datos = d;
+      escribirLS(CLAVE, JSON.stringify(d));
+      pintar();
+    }).catch(function () {});
+  }
 })();
 </script>
 </body>

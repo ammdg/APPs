@@ -1,0 +1,6 @@
+{
+  "base": "https://juegosdeportivos.ecmadrid.org",
+  "ids": { "IdDeporte": 2, "IdCompeticion": 113, "IdCategoria": 306, "IdGrupo": 184 },
+  "sel": { "temporada": "TEMPORADA 2026-2027", "deporte": "FÚTBOL SALA", "competicion": "ALEVÍN MIXTO", "categoria": "", "grupo": "Grupo 8" },
+  "github": { "repo": "ammdg/APPs", "ruta": "partidos/datos.json", "rama": "main" }
+}
