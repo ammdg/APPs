@@ -5,11 +5,34 @@ Página web (`index.html`, sin servidor) con el calendario de partidos de un equ
 (ahora: Fútbol Sala · Alevín Mixto · Grupo 8 · Jesús Maestro FET «Verde»). Se publica con GitHub Pages en
 https://ammdg.github.io/APPs/partidos/ (cuando está en la rama `main`).
 
-## Por qué un marcador y no una descarga automática
+## De dónde salen los datos
 
-La web oficial no responde a conexiones desde servidores en la nube: probado desde GitHub Actions
-(se queda colgada y falla a los 60 s) y desde Claude Code (corta la conexión). Desde un móvil o un
-ordenador de casa sí funciona. Por eso los datos se leen **desde el navegador**, con un marcador.
+La web oficial solo acepta conexiones desde IPs españolas (comprobado: falla desde GitHub Actions y
+con VPN fuera de España; funciona desde el móvil). Por eso hay dos formas de traer los datos:
+
+1. **Automática:** un servidor gratuito de Oracle Cloud en Madrid (`servidor/`) los lee cada 2 horas
+   (de 7:17 a 23:17) y, si han cambiado, los sube a `partidos/datos.json`. La app lo carga al abrirse.
+2. **Manual (respaldo):** el marcador «Actualizar partidos» (`marcador.js`), desde Safari en la web oficial.
+
+La app usa los datos más recientes de los dos.
+
+### Servidor (Oracle Cloud, región Madrid)
+
+- `servidor/actualizar.py`: hace lo mismo que el marcador, con Python estándar. Sube el archivo con la
+  API de GitHub y solo hace un commit si los datos cambian (o una vez al día, para que la app sepa que
+  siguen al día). Se puede probar sin subir nada: `python3 actualizar.py --config config.json --salida datos.json`.
+- `servidor/config.json`: Id del grupo en la web oficial (deporte 2, competición 113, categoría 306,
+  grupo 184 = Fútbol Sala · Alevín Mixto · Grupo 8) y destino en GitHub. Para otro grupo, cambiar los
+  Id (se ven en el marcador o en las páginas guardadas de la web).
+- `servidor/instalar.sh`: se ejecuta una vez al crear la máquina (script de inicialización de Oracle):
+  hora de Madrid, usuario `partidos`, token en `/etc/partidos/token` y tarea programada en
+  `/etc/cron.d/partidos`. En cada ejecución descarga la última versión de `actualizar.py` y
+  `config.json` de este repositorio, así que basta con cambiarlos aquí. Registro: `/var/log/partidos.log`.
+- Token: *fine-grained personal access token* de GitHub con acceso solo a `ammdg/APPs` y el permiso
+  **Contents: Read and write**. Queda guardado en la máquina y en los metadatos de la instancia de Oracle.
+  Si caduca, hay que crear otro y escribirlo en `/etc/partidos/token` (o recrear la máquina).
+- Oracle puede reclamar las máquinas gratuitas que pasan mucho tiempo sin apenas uso. Si se
+  para, se nota porque la app vuelve a avisar de que los datos son antiguos.
 
 ## Cómo funciona
 
