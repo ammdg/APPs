@@ -93,6 +93,21 @@
   .jornada-cab.actual { color: var(--acento); }
   .descansa { padding: 12px 14px; color: var(--suave); font-size: 14px; }
 
+  .tabla-clas { padding: 6px 0 0; overflow: hidden; }
+  .tabla-clas table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .tabla-clas th { font-size: 11px; color: var(--suave); font-weight: 700; padding: 6px 0; text-align: center; width: 26px; }
+  .tabla-clas td { padding: 7px 0; text-align: center; border-top: 1px solid var(--borde); }
+  .tabla-clas th:first-child { width: 28px; }
+  .tabla-clas th:last-child { width: 38px; }
+  .tabla-clas th.eqc { width: auto; text-align: left; }
+  .tabla-clas td.eqc { text-align: left; }
+  .tabla-clas .eqc div { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .tabla-clas .eqc span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-weight: 600; font-size: 12.5px; line-height: 1.2; }
+  .tabla-clas .pts { font-weight: 800; }
+  .tabla-clas tr.mio td { background: var(--acento-suave); color: var(--acento); font-weight: 700; }
+  .tabla-clas .escudo.peq { width: 22px; height: 22px; flex: none; }
+  .nota-clas { font-size: 11.5px; color: var(--suave); padding: 8px 10px 10px; border-top: 1px solid var(--borde); }
+  @media (max-width: 480px) { .tabla-clas .opc { display: none; } }
   .acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .acciones .boton { flex: 1 1 auto; }
   .equipo-sel { width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--borde); background: var(--panel); font-size: 15px; font-weight: 600; }
@@ -150,8 +165,8 @@
       <button type="button" data-seccion="calendario" aria-pressed="true">📅 Calendario</button>
       <button type="button" data-seccion="resultados" aria-pressed="false">🏆 Resultados</button>
     </div>
+    <div id="clasificacion" hidden style="margin-top:18px"></div>
     <h2 id="tituloSeccion">Próximos partidos</h2>
-    <div id="clasificacion" hidden></div>
     <div class="pestanas vistas" role="group" aria-label="Vista">
       <button type="button" data-vista="equipo" aria-pressed="true">Mi equipo</button>
       <button type="button" data-vista="grupo" aria-pressed="false">Todo el grupo</button>
@@ -396,11 +411,21 @@
     var c = $('clasificacion');
     c.hidden = seccion !== 'resultados';
     if (c.hidden) return;
-    var hayMarcadores = datos.partidos.some(function (p) { return marcador(p); });
-    c.innerHTML = '<div class="tarjeta descansa" style="margin-bottom:10px">' +
-      (hayMarcadores ? '' : 'Aún no hay resultados en los datos cargados. Si ya se ha jugado alguna jornada, vuelve a pulsar el marcador «Actualizar partidos» (versión nueva). ') +
-      'La clasificación se añadirá cuando tengamos la página de la web donde se publica.</div>';
+    var eq = equipoElegido(), cl = datos.clasificacion, html = '';
+    if (cl && cl.filas && cl.filas.length) {
+      html += '<div class="tarjeta tabla-clas"><table><thead><tr><th>#</th><th class="eqc">Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th class="opc">GF</th><th class="opc">GC</th><th>DG</th><th>Pts</th></tr></thead><tbody>';
+      cl.filas.forEach(function (f) {
+        html += '<tr' + (f.eq === eq ? ' class="mio"' : '') + '><td>' + esc(f.pos) + '</td><td class="eqc"><div>' + imgEscudo(f.esc, true) + '<span>' + esc(f.eq) + '</span></div></td>' +
+          '<td>' + esc(f.pj) + '</td><td>' + esc(f.g) + '</td><td>' + esc(f.e) + '</td><td>' + esc(f.p) + '</td><td class="opc">' + esc(f.gf) + '</td><td class="opc">' + esc(f.gc) + '</td>' +
+          '<td>' + esc(f.dif > 0 ? '+' + f.dif : f.dif) + '</td><td class="pts">' + esc(f.pts) + '</td></tr>';
+      });
+      html += '</tbody></table><div class="nota-clas">Clasificación de la web oficial' + (cl.jornada ? ' tras la jornada ' + esc(cl.jornada) : '') + '. PJ jugados · G/E/P ganados, empatados, perdidos · GF/GC goles a favor y en contra (en pantallas anchas) · DG diferencia de goles</div></div>';
+    } else {
+      html = '<div class="tarjeta descansa" style="margin-bottom:10px">Aún no hay clasificación en los datos cargados. Vuelve a pulsar el marcador «Actualizar partidos» (versión nueva) en la web del calendario.</div>';
+    }
+    c.innerHTML = '<h2 style="margin-top:4px">Clasificación</h2>' + html + '<h2>Partidos jugados</h2>';
   }
+
 
   function pintar() {
     var hay = valido(datos);
@@ -482,7 +507,7 @@
     b.addEventListener('click', function () {
       seccion = b.dataset.seccion;
       document.querySelectorAll('.pestanas.secciones button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      $('tituloSeccion').textContent = seccion === 'resultados' ? 'Resultados' : 'Próximos partidos';
+      $('tituloSeccion').hidden = seccion === 'resultados';
       pintarClasificacion();
       pintarLista(equipoElegido());
     });

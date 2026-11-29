@@ -92,13 +92,27 @@
         } catch (e) { fallosRes++; }
       }
     }
+    /* Clasificación del grupo (misma llamada que la página «Clasificación» de la web; IdJornada=0 = la última). */
+    var clasificacion = null;
+    try {
+      aviso.textContent = 'Leyendo la clasificación…';
+      var cl = await leer('/Clasificaciones/ObtenerClasificacionJornadaGrupo', { IdGrupo: gru.id, IdJornada: 0, IdDeporte: dep.id, IdEquipo: 0 });
+      var filas = (cl && cl.clasificacionJornada) || [];
+      if (filas.length) clasificacion = {
+        jornada: cl.jornada ? cl.jornada.NumeroJornada : null,
+        filas: filas.map(function (x) {
+          return { pos: x.Posicion, eq: x.Equipo || '', esc: escudo(x.URLEscudo), pts: x.Puntos, pj: x.Disputados, g: x.Ganados, e: x.Empatados, p: x.Perdidos, gf: x.Favor, gc: x.Contra, dif: x.Diferencia };
+        })
+      };
+    } catch (e) { clasificacion = null; }
     var datos = {
       v: 1, at: new Date().toISOString(),
       sel: { temporada: tem.nombre, deporte: dep.nombre, competicion: com.nombre, categoria: cat.id > 0 ? cat.nombre : '', grupo: gru.nombre },
       ids: base,
       jornadas: jornadas.map(function (x) { return { id: x.Id, n: x.NumeroJornada, f: fecha(x.Fecha) }; }),
       partidos: partidos,
-      resultados: { leidos: nRes, fallos: fallosRes }
+      resultados: { leidos: nRes, fallos: fallosRes },
+      clasificacion: clasificacion
     };
     var bytes = new TextEncoder().encode(JSON.stringify(datos));
     var bin = '';
