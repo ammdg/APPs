@@ -14,7 +14,7 @@ haya y su fecha; se recarga sola cada 5 minutos y al volver a abrirla.
 
 - `fondos.json`: ISIN y nombre de cada fondo cuyo precio se descarga. **Es público** (repositorio y
   Pages): revela qué fondos tienes, pero no cuánto.
-- `precios.py`: cada 2 horas (lunes a sábado) el workflow `.github/workflows/fondos.yml` descarga el
+- `precios.py`: cada 30 minutos (todos los días; GitHub retrasa y salta muchas) el workflow `.github/workflows/fondos.yml` descarga el
   último valor liquidativo de cada ISIN y lo añade a `precios.json` (solo precios, con su fecha).
   Fuentes: FT Markets (redondea a 2 decimales), Quefondos y Yahoo Finance (estas dos dan el valor
   liquidativo completo). Se usa el valor completo solo si cuadra con el de FT (diferencia ≤ 0,5 % el

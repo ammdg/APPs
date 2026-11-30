@@ -3,8 +3,9 @@ name: Precios de fondos
 on:
   schedule:
     # Los fondos publican un valor liquidativo al día (normalmente por la tarde/noche o a la mañana
-    # siguiente). Se mira cada 2 horas de lunes a sábado; solo hay commit si sale un precio nuevo.
-    - cron: "19 6-22/2 * * 1-6"
+    # siguiente). GitHub retrasa mucho y se salta bastantes ejecuciones programadas, así que se pide cada
+    # 30 minutos todos los días para que entren más. Solo hay commit si sale un precio nuevo.
+    - cron: "19,49 * * * *"
   workflow_dispatch:
     inputs:
       historico_desde:
