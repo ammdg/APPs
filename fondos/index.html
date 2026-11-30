@@ -786,7 +786,7 @@ function buscarAhora() {
     .then(function () { btn.disabled = false; btn.textContent = 'Recargar precios'; render(); });
 }
 
-/* Vuelve a leer precios.json (lo actualiza cada 2 horas la descarga automática de GitHub).
+/* Vuelve a leer precios.json (lo actualiza la descarga automática de GitHub, programada cada 30 minutos).
    `manual`: lo ha pedido el botón, así que se dice si había precios nuevos o no. */
 function descargarPrecios(manual) {
   manual = manual === true;
