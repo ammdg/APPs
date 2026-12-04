@@ -245,10 +245,14 @@
     [
      "2026-12-01",
      12.448
+    ],
+    [
+     "2026-12-02",
+     12.493
     ]
    ],
    "nombre": "iShares Developed World Index (IE) Acc EUR S",
-   "fuente": "quefondos",
+   "fuente": "finect",
    "moneda": "EUR"
   },
   "FR0000989626": {
@@ -504,6 +508,10 @@
     [
      "2026-12-02",
      44813.8
+    ],
+    [
+     "2026-12-03",
+     44816.83
     ]
    ],
    "nombre": "Groupama Trésorerie IC",
@@ -762,6 +770,10 @@
     ],
     [
      "2026-12-02",
+     104.95
+    ],
+    [
+     "2026-12-03",
      104.95
     ]
    ],
@@ -1022,10 +1034,14 @@
     [
      "2026-12-01",
      133.47
+    ],
+    [
+     "2026-12-02",
+     133.52
     ]
    ],
    "nombre": "DNCA Invest Alpha Bonds A EUR",
-   "fuente": "quefondos",
+   "fuente": "finect",
    "moneda": "EUR"
   },
   "LU1598719752": {
@@ -1281,10 +1297,14 @@
     [
      "2026-12-01",
      177.93
+    ],
+    [
+     "2026-12-02",
+     178.32
     ]
    ],
    "nombre": "Cobas International Fund-P Acc EUR",
-   "fuente": "yahoo",
+   "fuente": "finect",
    "moneda": "EUR"
   },
   "IE00B42W4L06": {
@@ -1540,6 +1560,10 @@
     [
      "2026-12-02",
      439.66
+    ],
+    [
+     "2026-12-03",
+     443.29
     ]
    ],
    "nombre": "Vanguard Global Small-Cap Index Fund EUR Acc",
@@ -1791,10 +1815,14 @@
     [
      "2026-12-01",
      13.248
+    ],
+    [
+     "2026-12-02",
+     13.236
     ]
    ],
    "nombre": "iShares Emerging Markets Index (IE) Acc EUR S",
-   "fuente": "yahoo",
+   "fuente": "finect",
    "moneda": "EUR"
   },
   "LU0329355670": {
@@ -2042,6 +2070,10 @@
     [
      "2026-12-01",
      379.32
+    ],
+    [
+     "2026-12-02",
+     384.18
     ]
    ],
    "nombre": "Robeco QI EM Active Equities D EUR",
@@ -2049,5 +2081,5 @@
    "moneda": "EUR"
   }
  },
- "actualizado": "2026-12-03T05:40:34+00:00"
+ "actualizado": "2026-12-04T06:22:37+00:00"
 }
