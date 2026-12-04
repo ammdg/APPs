@@ -252,11 +252,11 @@
     ],
     [
      "2026-12-03",
-     12.55
+     12.552
     ]
    ],
    "nombre": "iShares Developed World Index (IE) Acc EUR S",
-   "fuente": "ft",
+   "fuente": "finect",
    "moneda": "EUR"
   },
   "FR0000989626": {
@@ -1042,6 +1042,10 @@
     [
      "2026-12-02",
      133.52
+    ],
+    [
+     "2026-12-03",
+     133.25
     ]
    ],
    "nombre": "DNCA Invest Alpha Bonds A EUR",
@@ -1312,7 +1316,7 @@
     ]
    ],
    "nombre": "Cobas International Fund-P Acc EUR",
-   "fuente": "ft",
+   "fuente": "finect",
    "moneda": "EUR"
   },
   "IE00B42W4L06": {
@@ -1834,7 +1838,7 @@
     ]
    ],
    "nombre": "iShares Emerging Markets Index (IE) Acc EUR S",
-   "fuente": "ft",
+   "fuente": "finect",
    "moneda": "EUR"
   },
   "LU0329355670": {
@@ -2097,5 +2101,5 @@
    "moneda": "EUR"
   }
  },
- "actualizado": "2026-12-04T15:24:02+00:00"
+ "actualizado": "2026-12-04T22:45:22+00:00"
 }
