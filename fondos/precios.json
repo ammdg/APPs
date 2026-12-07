@@ -253,6 +253,10 @@
     [
      "2026-12-03",
      12.552
+    ],
+    [
+     "2026-12-04",
+     12.391
     ]
    ],
    "nombre": "iShares Developed World Index (IE) Acc EUR S",
@@ -520,6 +524,10 @@
     [
      "2026-12-06",
      44826.29
+    ],
+    [
+     "2026-12-07",
+     44830.83
     ]
    ],
    "nombre": "Groupama Trésorerie IC",
@@ -1054,6 +1062,10 @@
     [
      "2026-12-03",
      133.25
+    ],
+    [
+     "2026-12-04",
+     133.32
     ]
    ],
    "nombre": "DNCA Invest Alpha Bonds A EUR",
@@ -1321,6 +1333,10 @@
     [
      "2026-12-03",
      177.75
+    ],
+    [
+     "2026-12-04",
+     177.68
     ]
    ],
    "nombre": "Cobas International Fund-P Acc EUR",
@@ -1847,6 +1863,10 @@
     [
      "2026-12-03",
      13.4
+    ],
+    [
+     "2026-12-04",
+     13.078
     ]
    ],
    "nombre": "iShares Emerging Markets Index (IE) Acc EUR S",
@@ -2106,6 +2126,10 @@
     [
      "2026-12-03",
      379.58
+    ],
+    [
+     "2026-12-04",
+     372.36
     ]
    ],
    "nombre": "Robeco QI EM Active Equities D EUR",
@@ -2113,5 +2137,5 @@
    "moneda": "EUR"
   }
  },
- "actualizado": "2026-12-07T01:15:08+00:00"
+ "actualizado": "2026-12-07T23:50:00+00:00"
 }
