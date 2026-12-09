@@ -8,13 +8,15 @@ https://ammdg.github.io/APPs/partidos/ (cuando está en la rama `main`).
 ## De dónde salen los datos
 
 La web oficial solo acepta conexiones desde IPs españolas (comprobado: falla desde GitHub Actions y
-con VPN fuera de España; funciona desde el móvil). Por eso hay dos formas de traer los datos:
+con VPN fuera de España; funciona desde el móvil). Hay tres formas de traer los datos, y la app usa
+siempre los más recientes:
 
-1. **Automática:** un servidor gratuito de Oracle Cloud en Madrid (`servidor/`) los lee cada 2 horas
-   (de 7:17 a 23:17) y, si han cambiado, los sube a `partidos/datos.json`. La app lo carga al abrirse.
-2. **Manual (respaldo):** el marcador «Actualizar partidos» (`marcador.js`), desde Safari en la web oficial.
-
-La app usa los datos más recientes de los dos.
+1. **Directa desde el móvil:** al abrirse (si los datos tienen más de 30 minutos) o con «🔄 Actualizar
+   ahora», la app pide los datos a la web oficial desde el propio móvil, con su IP española. Solo
+   funciona si la web oficial permite que otras webs lean sus respuestas (CORS); no se ha podido
+   comprobar desde fuera de España. Si el navegador lo bloquea, la app lo dice en «Actualizar».
+2. **Marcador «Actualizar partidos»** (`marcador.js`), desde Safari en la web oficial: no depende de CORS.
+3. **Servidor en Madrid** (opcional, `servidor/`): sube `partidos/datos.json` cada 2 horas.
 
 ### Servidor (Oracle Cloud, región Madrid)
 

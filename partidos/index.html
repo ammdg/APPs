@@ -176,7 +176,12 @@
 
   <h2>Actualizar</h2>
   <div class="tarjeta" style="padding:14px 16px">
-    <div style="font-size:14px">Abre el calendario en la web oficial con tu grupo elegido y pulsa el marcador <b>«Actualizar partidos»</b>.</div>
+    <div style="font-size:14px">La app intenta leer la web oficial directamente desde tu móvil al abrirse.
+      <span id="estadoDirecto" style="color:var(--suave)"></span></div>
+    <div class="acciones">
+      <button class="boton principal" id="btnDirecto" type="button">🔄 Actualizar ahora</button>
+    </div>
+    <div style="font-size:14px;margin-top:14px">Si no funciona: abre el calendario en la web oficial con tu grupo elegido y pulsa el marcador <b>«Actualizar partidos»</b>.</div>
     <div class="acciones">
       <a class="boton principal" href="https://juegosdeportivos.ecmadrid.org/Calendarios/CalendarioTemporada">Abrir web del calendario</a>
     </div>
@@ -446,7 +451,8 @@
     var dias = (Date.now() - at) / 86400000;
     $('pie').innerHTML = 'Datos leídos de <a href="' + ORIGEN + '/Calendarios/CalendarioTemporada">juegosdeportivos.ecmadrid.org</a> el ' +
       esc(at.toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })) +
-      (datos.origen === 'servidor' ? ' (actualización automática cada 2 horas, de 7:00 a 23:00).' : ' con el marcador. Los cambios de última hora solo aparecen al actualizar.');
+      (datos.origen === 'servidor' ? ' (actualización automática cada 2 horas, de 7:00 a 23:00).' :
+       datos.origen === 'directo' ? ' directamente desde este móvil.' : ' con el marcador. Los cambios de última hora solo aparecen al actualizar.');
     var av = $('avisoCaduco');
     av.hidden = dias < 4;
     av.textContent = 'Los datos tienen ' + Math.floor(dias) + ' días: actualízalos por si ha cambiado algún horario.';
@@ -539,8 +545,122 @@
   pintar();
   prepararMarcador();
   cargarDelServidor();
+
+  // ---------- Lectura directa desde el móvil ----------
+  // La web oficial solo responde a IPs españolas; el móvil de quien usa la app lo es. Se usan las
+  // mismas llamadas que el marcador. Sin cabeceras propias (como X-Requested-With) para que el
+  // navegador no tenga que pedir permiso previo (preflight). Funciona solo si la web oficial permite
+  // que otras webs lean sus respuestas (CORS); si no, el navegador lo bloquea y se avisa.
+  var IDS_POR_DEFECTO = { IdDeporte: 2, IdCompeticion: 113, IdCategoria: 306, IdGrupo: 184 };
+  var SEL_POR_DEFECTO = { deporte: 'FÚTBOL SALA', competicion: 'ALEVÍN MIXTO', categoria: '', grupo: 'Grupo 8' };
+  var CLAVE_DIRECTO = 'partidos.directo';
+  var MIN_ENTRE_LECTURAS = 30; // minutos: no se vuelve a leer al abrir si los datos son más recientes
+  var leyendo = false;
+
+  function estadoDirecto(t) { $('estadoDirecto').textContent = t; }
+  async function leerApi(ruta, params) {
+    var url = ORIGEN + ruta + (ruta.indexOf('?') >= 0 ? '&' : '?') + new URLSearchParams(params).toString();
+    var r = await fetch(url, { credentials: 'omit', cache: 'no-store' });
+    if (!r.ok) throw new Error('la web respondió ' + r.status);
+    var j = JSON.parse(await r.text());
+    if (typeof j === 'string') j = JSON.parse(j);
+    return j;
+  }
+  function listaApi(r) { return Array.isArray(r) ? r : ((r && (r.data || r.items)) || []); }
+  function fechaApi(v) {
+    if (v == null || v === '') return null;
+    var m = String(v).match(/Date\((-?\d+)/);
+    var d = m ? new Date(Number(m[1])) : new Date(v);
+    if (isNaN(d)) return null;
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function escudoApi(u) { if (!u) return ''; try { return new URL(u, ORIGEN).href; } catch (e) { return ''; } }
+
+  async function descargarDirecto(ids, sel) {
+    var info = await leerApi('/Calendarios/ObtenerDatosJornadaGrupo', Object.assign({}, ids, { IdJornada: 0, IdEquipo: 0 }));
+    var jornadas = (info && info.jornadas) || [];
+    if (!jornadas.length) throw new Error('la web no devolvió jornadas');
+    var partidos = [], nRes = 0, fallosRes = 0;
+    for (var k = 0; k < jornadas.length; k++) {
+      var jo = jornadas[k];
+      estadoDirecto('Leyendo jornada ' + (k + 1) + ' de ' + jornadas.length + '…');
+      var r = await leerApi('/api/JornadaEnfrentamientosPorGrupo?action=ObtenerEnfrentamientosGrupoListado', Object.assign({}, ids, { IdJornada: jo.Id, IdEquipo: 0 }));
+      listaApi(r).forEach(function (it) {
+        var c = it.CampoJuego || {};
+        partidos.push({
+          id: it.Id, j: jo.NumeroJornada, f: fechaApi(it.FechaHora),
+          l: it.EquipoLocal || '', v: it.EquipoVisitante || '', il: it.IdEquipoLocal || 0, iv: it.IdEquipoVisitante || 0,
+          el: escudoApi(it.URLEscudoEquipoLocal), ev: escudoApi(it.URLEscudoEquipoVisitante),
+          campo: (String(it.Campo || '').trim().toLowerCase() === 'sin campo asignado') ? '' : (c.Nombre || it.Campo || ''),
+          dir: [c.Direccion, [c.CP, c.Municipio].filter(Boolean).join(' - ')].filter(Boolean).join(', '),
+          lat: it.Latitud || null, lon: it.Longitud || null, est: it.IdEstadoPartido || 0,
+          mod: !!(it.CambioAdministrador || (it.SolicitudesModificaciones || []).some(function (s) { return s.IdEstadoSolicitud === 6; }))
+        });
+      });
+      if (!jo.Fecha || new Date(jo.Fecha).getTime() <= Date.now() + 86400000) {
+        try {
+          var rr = await leerApi('/api/JornadaResultadosPorGrupo?action=ObtenerResultadosGrupoListado', { IdGrupo: ids.IdGrupo, IdJornada: jo.Id, IdEquipo: 0 });
+          listaApi(rr).forEach(function (x) {
+            if (x.ResultadoEquipoLocal == null && x.ResultadoEquipoVisitante == null) return;
+            var p = partidos.filter(function (q) { return q.j === jo.NumeroJornada && (q.id === x.Id || (q.il === x.IdEquipoLocal && q.iv === x.IdEquipoVisitante)); })[0];
+            if (!p) return;
+            p.rl = x.ResultadoEquipoLocal; p.rv = x.ResultadoEquipoVisitante; p.gan = x.IdEquipoGanador || 0; nRes++;
+          });
+        } catch (e) { fallosRes++; }
+      }
+    }
+    var clasificacion = null;
+    try {
+      estadoDirecto('Leyendo la clasificación…');
+      var cl = await leerApi('/Clasificaciones/ObtenerClasificacionJornadaGrupo', { IdGrupo: ids.IdGrupo, IdJornada: 0, IdDeporte: ids.IdDeporte, IdEquipo: 0 });
+      var filas = (cl && cl.clasificacionJornada) || [];
+      if (filas.length) clasificacion = {
+        jornada: cl.jornada ? cl.jornada.NumeroJornada : null,
+        filas: filas.map(function (x) { return { pos: x.Posicion, eq: x.Equipo || '', esc: escudoApi(x.URLEscudo), pts: x.Puntos, pj: x.Disputados, g: x.Ganados, e: x.Empatados, p: x.Perdidos, gf: x.Favor, gc: x.Contra, dif: x.Diferencia }; })
+      };
+    } catch (e) { clasificacion = null; }
+    return {
+      v: 1, at: new Date().toISOString(), origen: 'directo', sel: sel, ids: ids,
+      jornadas: jornadas.map(function (x) { return { id: x.Id, n: x.NumeroJornada, f: fechaApi(x.Fecha) }; }),
+      partidos: partidos, resultados: { leidos: nRes, fallos: fallosRes }, clasificacion: clasificacion
+    };
+  }
+
+  async function actualizarDirecto(aMano) {
+    if (leyendo) return;
+    if (!aMano && datos && (Date.now() - new Date(datos.at)) < MIN_ENTRE_LECTURAS * 60000) {
+      var prev = leerLS(CLAVE_DIRECTO);
+      estadoDirecto(prev === 'bloqueado' ? 'La última vez el navegador no lo permitió.' : '');
+      return;
+    }
+    leyendo = true; $('btnDirecto').disabled = true;
+    var ids = (datos && datos.ids && datos.ids.IdGrupo) ? datos.ids : IDS_POR_DEFECTO;
+    var sel = (datos && datos.sel && datos.sel.grupo) ? datos.sel : SEL_POR_DEFECTO;
+    estadoDirecto('Leyendo la web oficial…');
+    try {
+      var d = await descargarDirecto(ids, sel);
+      datos = d; escribirLS(CLAVE, JSON.stringify(d)); escribirLS(CLAVE_DIRECTO, 'ok');
+      estadoDirecto('Actualizado ahora mismo.');
+      pintar();
+      if (aMano) toast('Actualizado: ' + d.partidos.length + ' partidos');
+    } catch (e) {
+      // Un bloqueo del navegador (CORS) o la red caída llegan como TypeError sin más detalle.
+      var bloqueado = e instanceof TypeError;
+      escribirLS(CLAVE_DIRECTO, bloqueado ? 'bloqueado' : 'error');
+      estadoDirecto(bloqueado ? 'No se ha podido: el navegador no deja leer la web oficial desde aquí (o no hay conexión). Usa el marcador.'
+                              : 'No se ha podido: ' + (e && e.message ? e.message : e) + '. Usa el marcador.');
+      if (aMano) toast('No se ha podido actualizar directamente');
+    } finally {
+      leyendo = false; $('btnDirecto').disabled = false;
+    }
+  }
+
+  // Se arranca aquí, con todo lo anterior ya definido.
+  actualizarDirecto(false);
   // Al volver a la app (p. ej. desde otra app del iPhone) se mira si hay datos nuevos.
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) cargarDelServidor(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { cargarDelServidor(); actualizarDirecto(false); } });
+  $('btnDirecto').addEventListener('click', function () { actualizarDirecto(true); });
 
   // Datos que sube el servidor de Madrid (partidos/datos.json). Se usan si son más recientes
   // que los que hay en el navegador (los del marcador siguen valiendo como respaldo).
