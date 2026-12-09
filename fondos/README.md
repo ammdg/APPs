@@ -14,7 +14,7 @@ haya y su fecha; se recarga sola cada 5 minutos y al volver a abrirla.
 
 - `fondos.json`: ISIN y nombre de cada fondo cuyo precio se descarga. **Es público** (repositorio y
   Pages): revela qué fondos tienes, pero no cuánto.
-- `precios.py`: cada 2 horas (lunes a sábado) el workflow `.github/workflows/fondos.yml` descarga el
+- `precios.py`: cada 30 minutos (todos los días; GitHub retrasa y salta muchas) el workflow `.github/workflows/fondos.yml` descarga el
   último valor liquidativo de cada ISIN y lo añade a `precios.json` (solo precios, con su fecha).
   Fuentes: FT Markets (redondea a 2 decimales), Quefondos y Yahoo Finance (estas dos dan el valor
   liquidativo completo). Se usa el valor completo solo si cuadra con el de FT (diferencia ≤ 0,5 % el
@@ -38,8 +38,11 @@ haya y su fecha; se recarga sola cada 5 minutos y al volver a abrirla.
 - Valor de la cartera = participaciones × último valor liquidativo de cada fondo.
 - Resultado = valor − invertido (en € y %). «Invertido» es tu coste, como en la app de tu banco.
 - Último día: variación entre los dos últimos precios de cada fondo.
-- «Recargar precios» vuelve a leer `precios.json` y dice si había precios nuevos. No busca precios en
-  las fuentes: eso lo hace la descarga automática cada 2 horas.
+- «Recargar precios» vuelve a leer `precios.json` y dice si había precios nuevos. Si en «Datos» hay
+  guardado un token de GitHub (fine-grained, solo este repositorio, permiso «Actions: Read and write»),
+  lanza la tarea «Precios de fondos» (`workflow_dispatch`), espera a que termine y lee el `precios.json`
+  resultante desde la API, sin esperar a que se publique la web. El token se guarda solo en el
+  navegador (`localStorage`, clave `fondos.ghtoken`).
 - Comparativa de fondos: variación porcentual del valor liquidativo de cada fondo desde el primer día en
   que todos tienen precio publicado (ese día todos están en 0 %). Al tocar la gráfica, la leyenda muestra
   los porcentajes de ese día. Los días sin precio de un fondo se usa su último precio anterior.

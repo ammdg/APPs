@@ -94,7 +94,12 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .legend i.ap{border-top:2px dashed var(--muted)}
 .card.ancha{align-self:center;width:min(1600px,calc(100vw - 32px))}
 .cmp-wrap{position:relative}
-.cmp-scroll{overflow-x:auto;overflow-y:hidden;margin-right:42px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.cmp-hover{position:absolute;left:0;top:0;height:400px;pointer-events:none}
+.cmp-et{position:absolute;white-space:nowrap;font-size:11px;line-height:16px;padding:0 6px;border:1px solid;border-radius:4px;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cmp-et b{font-weight:600;color:var(--ink)}
+.cmp-dia{position:absolute;bottom:0;transform:translateX(-50%);white-space:nowrap;font-size:11px;padding:1px 6px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink2)}
+.cmp-pto{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;border:2px solid var(--surface)}
+.cmp-scroll{position:relative;overflow-x:auto;overflow-y:hidden;margin-right:42px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .cmp-scroll svg{display:block;height:400px}
 .cmp-eje{position:absolute;top:0;right:0;width:42px;height:400px;pointer-events:none}
 .cmp-leg{max-width:720px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-top:8px;font-size:.8rem}
@@ -167,7 +172,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
   <section class="card ancha" id="cmpCard" hidden>
     <div class="chart-head"><h2>Comparativa de fondos</h2><span class="hint" id="cmpFecha"></span></div>
-    <div class="cmp-wrap"><div class="cmp-scroll" id="cmpScroll"><svg id="cmp" role="img" aria-label="Variación porcentual de cada fondo desde la misma fecha"></svg></div>
+    <div class="cmp-wrap"><div class="cmp-scroll" id="cmpScroll"><svg id="cmp" role="img" aria-label="Variación porcentual de cada fondo desde la misma fecha"></svg><div class="cmp-hover" id="cmpHover" hidden></div></div>
       <svg class="cmp-eje" id="cmpEje" aria-hidden="true"></svg></div>
     <p class="hint" id="cmpDesliza" hidden>Desliza la gráfica a los lados para ver todo el periodo.</p>
     <div class="cmp-ley2" id="cmpLeyOps" hidden><span><i style="background:#16A34A"></i>Compra (aportación o traspaso de entrada)</span><span><i style="background:#DC2626"></i>Venta o traspaso de salida</span></div>
@@ -227,6 +232,13 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <label class="ghost" style="display:inline-flex;flex-direction:row">Abrir archivo<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
     <button class="ghost" type="button" id="btnExportar">Exportar copia</button>
   </div>
+  <h2 style="margin-top:8px">Buscar precios al momento</h2>
+  <p class="hint">Con un token de GitHub que solo permita ejecutar tareas en este repositorio, «Recargar precios» busca precios nuevos en ese momento (tarda 1-2 minutos) en lugar de esperar a la descarga automática. El token se guarda solo en este navegador.</p>
+  <p class="hint" id="estadoToken"></p>
+  <input type="text" name="username" value="github-token" autocomplete="username" hidden>
+  <label>Token de GitHub<input type="password" id="txtToken" autocomplete="off" placeholder="github_pat_…"></label>
+  <div class="actions"><button class="ghost" type="button" id="btnToken">Guardar token</button>
+    <button class="ghost danger" type="button" id="btnBorrarToken">Borrar token</button></div>
   <div class="dlg-foot"><span></span><button class="ghost" value="cancel">Cerrar</button></div>
 </form></dialog>
 
@@ -611,16 +623,46 @@ function comparativa(filas) {
   $('cmpNota').textContent = 'Variación del valor liquidativo de cada fondo desde el ' + fFecha(base) +
     ', primer día con precio de todos (0 %). No depende de cuánto tengas en cada uno. Toca la gráfica para ver otro día' +
     (Object.keys(ops).length ? ' y sus operaciones.' : '.');
-  var cur = svg.querySelector('#cmpCur');
+  var cur = svg.querySelector('#cmpCur'), capa = $('cmpHover');
+  capa.style.width = W + 'px';  // mismo ancho que la gráfica, aunque se desplace
+  var DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  function fechaLarga(iso) {
+    var d = new Date(iso + 'T12:00:00');
+    return DIAS[d.getDay()] + ', ' + d.getDate() + ' ' + MESES[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  /* Como en el comparador de Finect: en el día señalado, una etiqueta por fondo junto a su línea
+     (nombre y rentabilidad, con su color) y la fecha abajo. Las etiquetas se separan para no taparse. */
+  function etiquetas(i) {
+    var cx = x(i), ALTO = 18, visIzq = caja.scrollLeft, visDer = visIzq + caja.clientWidth;
+    var izq = cx - visIzq > visDer - cx;  // las etiquetas van hacia el lado con más sitio visible
+    var ets = series.map(function (s) { return { s: s, y: y(s.v[i]) }; }).sort(function (a, b) { return a.y - b.y; });
+    ets.forEach(function (e, k) { e.top = Math.max(e.y - ALTO / 2, k ? ets[k - 1].top + ALTO + 2 : pt); });
+    var exceso = ets.length ? ets[ets.length - 1].top + ALTO - (H - pb - 22) : 0;
+    if (exceso > 0) for (var k = ets.length - 1; k >= 0; k--) {
+      ets[k].top -= exceso;
+      if (k && ets[k - 1].top + ALTO + 2 > ets[k].top) exceso = ets[k - 1].top + ALTO + 2 - ets[k].top; else break;
+    }
+    // Los nombres se acortan para que la etiqueta quepa en el hueco visible (unos 6 px por letra a 11 px).
+    var hueco = (izq ? cx - visIzq : visDer - cx) - 16, maxLetras = Math.max(6, Math.min(34, Math.floor((hueco - 62) / 6.2)));
+    var nombre = function (n) { return n.length > maxLetras ? n.slice(0, maxLetras - 1) + '…' : n; };
+    capa.innerHTML = ets.map(function (e) {
+      return '<span class="cmp-pto" style="left:' + cx + 'px;top:' + e.y + 'px;background:' + e.s.f.color + '"></span>' +
+        '<span class="cmp-et" style="top:' + e.top + 'px;' + (izq ? 'right:' + (W - cx + 10) : 'left:' + (cx + 10)) + 'px;border-color:' +
+        e.s.f.color + ';color:' + e.s.f.color + '">' + esc(nombre(e.s.f.pos.nombre)) + ': <b>' + pct.format(e.s.v[i]) + '</b></span>';
+    }).join('') + '<span class="cmp-dia" style="left:' + Math.min(Math.max(cx, 60), W - 60) + 'px">' + fechaLarga(fechas[i]) + '</span>';
+    capa.hidden = false;
+  }
   function mover(ev) {
     var r = svg.getBoundingClientRect();
     var i = Math.round(((ev.clientX - r.left) / r.width * W - pl) / (W - pl - pr) * (fechas.length - 1));
     i = Math.max(0, Math.min(fechas.length - 1, i));
     cur.setAttribute('x1', x(i)); cur.setAttribute('x2', x(i)); cur.setAttribute('visibility', 'visible');
+    etiquetas(i);
     leyenda(i);
   }
   svg.onpointermove = mover; svg.onpointerdown = mover;
-  svg.onpointerleave = function () { cur.setAttribute('visibility', 'hidden'); leyenda(fechas.length - 1); };
+  svg.onpointerleave = function () { cur.setAttribute('visibility', 'hidden'); capa.hidden = true; leyenda(fechas.length - 1); };
 }
 
 /* Valor de la cartera en cada fecha con precio. Sin movimientos: con las participaciones ACTUALES.
@@ -729,7 +771,57 @@ function toast(msg) {
   var t = $('toast'); t.textContent = msg; t.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 4000);
 }
-/* Vuelve a leer precios.json (lo actualiza cada 2 horas la descarga automática de GitHub).
+/* ---------------- búsqueda al momento (lanza la tarea de GitHub) ---------------- */
+var REPO = 'ammdg/APPs', LS_TOKEN = 'fondos.ghtoken';
+function token() { try { return localStorage.getItem(LS_TOKEN) || ''; } catch (e) { return ''; } }
+function gh(ruta, opciones) {
+  opciones = opciones || {};
+  opciones.headers = Object.assign({ 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + token() }, opciones.headers || {});
+  return fetch('https://api.github.com/repos/' + REPO + ruta, opciones);
+}
+function esperar(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+/* Pide a GitHub que ejecute la descarga de precios, espera a que acabe y lee el precios.json resultante
+   directamente del repositorio (sin esperar a que se publique la web). */
+function buscarAhora() {
+  var btn = $('btnRefrescar'), inicio = new Date(Date.now() - 60000).toISOString(), antes = precios.actualizado;
+  btn.disabled = true; btn.textContent = 'Buscando…';
+  toast('Buscando precios nuevos en las fuentes. Tarda 1-2 minutos.');
+  return gh('/actions/workflows/fondos.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main' }) })
+    .then(function (r) {
+      if (r.status === 401 || r.status === 403) throw new Error('token');
+      if (r.status !== 204) throw new Error('HTTP ' + r.status);
+      var intentos = 0;
+      function mirar() {
+        return esperar(6000).then(function () {
+          return gh('/actions/workflows/fondos.yml/runs?event=workflow_dispatch&per_page=5&created=%3E%3D' + inicio);
+        }).then(function (r) { return r.json(); }).then(function (d) {
+          var run = (d.workflow_runs || [])[0];
+          if (run && run.status === 'completed') return run;
+          if (++intentos > 40) throw new Error('tiempo');
+          return mirar();
+        });
+      }
+      return mirar();
+    })
+    .then(function (run) {
+      if (run.conclusion !== 'success') throw new Error('tarea ' + run.conclusion);
+      return fetch('https://api.github.com/repos/' + REPO + '/contents/fondos/precios.json?ref=main&t=' + Date.now(),
+        { headers: { 'Accept': 'application/vnd.github.raw' }, cache: 'no-store' });
+    })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (d) {
+      d.fondos = d.fondos || {}; d._cargado = true; precios = d;
+      toast(d.actualizado !== antes ? 'Precios nuevos cargados.' : 'Búsqueda hecha: las fuentes aún no tienen precios nuevos.');
+    })
+    .catch(function (e) {
+      toast(e.message === 'token' ? 'GitHub ha rechazado el token (¿caducado o sin permiso?). Revísalo en «Datos».'
+        : e.message === 'tiempo' ? 'La búsqueda está tardando más de lo normal. Vuelve a recargar en unos minutos.'
+        : 'No se ha podido buscar precios (' + e.message + ').');
+    })
+    .then(function () { btn.disabled = false; btn.textContent = 'Recargar precios'; render(); });
+}
+
+/* Vuelve a leer precios.json (lo actualiza la descarga automática de GitHub, programada cada 30 minutos).
    `manual`: lo ha pedido el botón, así que se dice si había precios nuevos o no. */
 function descargarPrecios(manual) {
   manual = manual === true;
@@ -742,7 +834,7 @@ function descargarPrecios(manual) {
       if (manual) {
         var cuando = d.actualizado ? new Date(d.actualizado).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : '?';
         toast(d.actualizado !== antes ? 'Precios nuevos cargados (descargados el ' + cuando + ').'
-          : 'No hay precios nuevos. Los últimos se descargaron el ' + cuando + '; se buscan cada 2 horas de lunes a sábado.');
+          : 'No hay precios nuevos. Los últimos se descargaron el ' + cuando + '. Para buscar al momento, configura un token en «Datos».');
       }
     })
     .catch(function () {
@@ -839,6 +931,7 @@ function abrirDatos() {
   $('estadoCopia').textContent = remota
     ? 'Copia cifrada en GitHub del ' + (remota.actualizado ? new Date(remota.actualizado).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : '?') + '.'
     : 'Aún no hay copia cifrada en GitHub.';
+  $('txtToken').value = ''; pintarToken();
   $('dlgDatos').showModal();
 }
 function mostrarCifrado(f) {
@@ -893,7 +986,32 @@ document.addEventListener('click', function (ev) {
   else if (b.dataset.accion === 'importar') abrirDatos();
 });
 $('btnMenu').addEventListener('click', abrirDatos);
-$('btnRefrescar').addEventListener('click', function () { descargarPrecios(true); });
+$('btnRefrescar').addEventListener('click', function () { if (token()) buscarAhora(); else descargarPrecios(true); });
+function pintarToken() {
+  $('estadoToken').textContent = token() ? 'Hay un token guardado en este navegador: «Recargar precios» busca al momento.'
+    : 'No hay token: «Recargar precios» solo vuelve a leer los precios ya descargados.';
+  $('btnBorrarToken').hidden = !token();
+}
+$('btnToken').addEventListener('click', function () {
+  var t = $('txtToken').value.trim(), btn = this;
+  if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(t)) { alert('Eso no parece un token de GitHub (empieza por «github_pat_»).'); return; }
+  btn.disabled = true;
+  // Se comprueba que GitHub lo acepta para este repositorio antes de guardarlo.
+  fetch('https://api.github.com/repos/' + REPO + '/actions/workflows/fondos.yml',
+    { headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + t } })
+    .then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      try { localStorage.setItem(LS_TOKEN, t); } catch (e) {}
+      $('txtToken').value = ''; pintarToken(); alert('Token guardado. Ahora «Recargar precios» busca precios al momento.');
+    })
+    .catch(function (e) { alert('GitHub no acepta ese token para este repositorio (' + e.message + ').'); })
+    .then(function () { btn.disabled = false; });
+});
+$('btnBorrarToken').addEventListener('click', function () {
+  if (!confirm('¿Borrar el token de este navegador?')) return;
+  try { localStorage.removeItem(LS_TOKEN); } catch (e) {}
+  pintarToken();
+});
 $('rango').addEventListener('click', function (ev) {
   var b = ev.target.closest('button'); if (!b) return;
   rangoDias = +b.dataset.d;
