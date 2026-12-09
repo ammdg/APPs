@@ -9,8 +9,11 @@
   var APP = 'https://ammdg.github.io/APPs/partidos/';
   var CAL = 'https://juegosdeportivos.ecmadrid.org/Calendarios/CalendarioTemporada';
   var H = String.fromCharCode(35);
-  if (location.hostname !== 'juegosdeportivos.ecmadrid.org' || location.pathname.indexOf('/Calendarios/CalendarioTemporada') !== 0) {
-    if (confirm('Este botón se usa en la página del calendario de Juegos Deportivos ECM. ¿Abrirla ahora? Cuando cargue tu grupo, vuelve a pulsar el marcador.')) location.href = CAL;
+  /* Grupo del equipo (Fútbol Sala · Alevín Mixto · Grupo 8). Se usa si en la página no hay otro grupo elegido. */
+  var FIJO = { IdDeporte: 2, IdCompeticion: 113, IdCategoria: 306, IdGrupo: 184 };
+  var FIJO_SEL = { deporte: 'FÚTBOL SALA', competicion: 'ALEVÍN MIXTO', categoria: '', grupo: 'Grupo 8' };
+  if (location.hostname !== 'juegosdeportivos.ecmadrid.org') {
+    if (confirm('Este botón se usa en la web de Juegos Deportivos ECM. ¿Abrirla ahora? Cuando cargue, vuelve a pulsar el marcador.')) location.href = CAL;
     return;
   }
   function combo(id) {
@@ -22,9 +25,10 @@
     } catch (e) { return { id: 0, nombre: '' }; }
   }
   var dep = combo('cmbCalendarioDeporte'), com = combo('cmbCalendarioCompeticion'), cat = combo('cmbCalendarioCategoria'), gru = combo('cmbCalendarioGrupo'), tem = combo('cmbCalendarioTemporada');
-  if (!(gru.id > 0)) {
-    alert('Elige primero Deporte, Competición y Grupo en la página (y espera a que salgan los partidos). Después vuelve a pulsar el marcador.');
-    return;
+  var elegido = gru.id > 0 && dep.id > 0 && com.id > 0;
+  if (!elegido) {
+    dep = { id: FIJO.IdDeporte, nombre: FIJO_SEL.deporte }; com = { id: FIJO.IdCompeticion, nombre: FIJO_SEL.competicion };
+    cat = { id: FIJO.IdCategoria, nombre: FIJO_SEL.categoria }; gru = { id: FIJO.IdGrupo, nombre: FIJO_SEL.grupo };
   }
   var aviso = document.createElement('div');
   aviso.style.cssText = 'position:fixed;left:12px;right:12px;bottom:24px;z-index:2147483647;padding:14px 16px;border-radius:12px;background:rgba(20,24,33,.92);color:#fff;font:600 15px/1.35 -apple-system,system-ui,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.35)';
