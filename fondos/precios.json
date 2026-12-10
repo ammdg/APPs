@@ -819,6 +819,10 @@
     [
      "2026-12-08",
      105.1982
+    ],
+    [
+     "2026-12-09",
+     105.2689
     ]
    ],
    "nombre": "Vanguard Global Short-Term Bond Index Inv EUR Hedged Acc",
@@ -1652,6 +1656,10 @@
     [
      "2026-12-08",
      435.1743
+    ],
+    [
+     "2026-12-09",
+     437.0976
     ]
    ],
    "nombre": "Vanguard Global Small-Cap Index Fund EUR Acc",
@@ -2201,5 +2209,5 @@
    "moneda": "EUR"
   }
  },
- "actualizado": "2026-12-09T22:27:14+00:00"
+ "actualizado": "2026-12-10T10:39:51+00:00"
 }
