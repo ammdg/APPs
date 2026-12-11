@@ -8,15 +8,22 @@ https://ammdg.github.io/APPs/partidos/ (cuando está en la rama `main`).
 ## De dónde salen los datos
 
 La web oficial solo acepta conexiones desde IPs españolas (comprobado: falla desde GitHub Actions y
-con VPN fuera de España; funciona desde el móvil). Hay tres formas de traer los datos, y la app usa
-siempre los más recientes:
+con VPN fuera de España; funciona desde el móvil) y no deja que otras webs lean sus respuestas (CORS:
+comprobado desde la app en un iPhone). Por eso la app no puede leerla por sí misma.
 
-1. **Directa desde el móvil:** al abrirse (si los datos tienen más de 30 minutos) o con «🔄 Actualizar
-   ahora», la app pide los datos a la web oficial desde el propio móvil, con su IP española. Solo
-   funciona si la web oficial permite que otras webs lean sus respuestas (CORS); no se ha podido
-   comprobar desde fuera de España. Si el navegador lo bloquea, la app lo dice en «Actualizar».
-2. **Marcador «Actualizar partidos»** (`marcador.js`), desde Safari en la web oficial: no depende de CORS.
-3. **Servidor en Madrid** (opcional, `servidor/`): sube `partidos/datos.json` cada 2 horas.
+Todo el equipo lee `partidos/datos.json`, que sirve GitHub Pages: solo hay que abrir la dirección.
+Ese archivo lo publica:
+
+1. **Quien publica, desde su móvil:** abre la web oficial y pulsa el marcador «Actualizar partidos»
+   (`marcador.js`; si en la página no hay un grupo elegido usa el del equipo, Id 2/113/306/184). La app
+   recibe los datos y, si ese navegador tiene guardada la clave de publicación (sección «Para quien
+   publica los datos»), los sube a `partidos/datos.json` con la API de GitHub. La clave es un token
+   *fine-grained* con acceso solo a `ammdg/APPs` y permiso *Contents: Read and write*; se guarda en el
+   `localStorage` de ese navegador. Ojo: ese almacenamiento es común a todas las páginas de
+   `ammdg.github.io`, así que solo deben publicarse ahí páginas de confianza.
+2. **Servidor en Madrid** (opcional, `servidor/`): sube `partidos/datos.json` cada 2 horas.
+
+La app usa siempre los datos más recientes entre los publicados y los que tenga guardados el navegador.
 
 ### Servidor (Oracle Cloud, región Madrid)
 

@@ -145,9 +145,9 @@
 
   <!-- Sin datos todavía -->
   <section id="vacio" class="tarjeta vacio" hidden>
-    <h2>Carga el calendario</h2>
-    <p style="margin:0;color:var(--suave)">La web de Juegos Deportivos solo se puede leer desde tu móvil, así que los partidos
-      se traen con un botón (un marcador de Safari) que pulsas estando en esa web. Se instala una vez; abajo tienes cómo.</p>
+    <h2>Todavía no hay calendario publicado</h2>
+    <p style="margin:0;color:var(--suave)">Quien lleva la app en el equipo lo publica desde su móvil y aparecerá aquí para todos.
+      Vuelve a abrir la app en un rato.</p>
   </section>
 
   <!-- Con datos -->
@@ -174,18 +174,30 @@
     <div id="lista" class="lista" style="margin-top:10px"></div>
   </section>
 
-  <h2>Actualizar</h2>
-  <div class="tarjeta" style="padding:14px 16px">
-    <div style="font-size:14px">La app intenta leer la web oficial directamente desde tu móvil al abrirse.
-      <span id="estadoDirecto" style="color:var(--suave)"></span></div>
-    <div class="acciones">
-      <button class="boton principal" id="btnDirecto" type="button">🔄 Actualizar ahora</button>
+  <details class="tarjeta" id="admin">
+    <summary>Para quien publica los datos</summary>
+    <div class="cuerpo">
+      <p style="margin:0 0 8px">El resto del equipo solo abre esta página: ve el último calendario publicado, sin instalar nada.
+        Para publicarlo hace falta un móvil con conexión de España (la web oficial no responde a otras) con el marcador y la clave de publicación:</p>
+      <ol class="pasos">
+        <li>Abre la web oficial y pulsa el marcador <b>«Actualizar partidos»</b> desde la lista de Favoritos.
+          <div class="acciones"><a class="boton peq principal" href="https://juegosdeportivos.ecmadrid.org/Calendarios/CalendarioTemporada">Abrir web oficial</a></div></li>
+        <li>Vuelve sola a esta app con los datos y, si este móvil tiene la clave guardada, los publica para todos (tardan un par de minutos en llegar a los demás).</li>
+      </ol>
+      <b>Clave de publicación</b>
+      <p style="margin:6px 0" id="estadoClave"></p>
+      <div class="acciones" id="formClave">
+        <input type="password" id="clave" autocomplete="off" placeholder="github_pat_…" style="flex:1;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid var(--borde, #ccc);font:inherit;background:transparent;color:inherit">
+        <button class="boton peq principal" id="btnGuardarClave" type="button">Guardar</button>
+      </div>
+      <div class="acciones">
+        <button class="boton peq" id="btnPublicar" type="button">Publicar ahora los datos de este móvil</button>
+        <button class="boton peq" id="btnBorrarClave" type="button">Quitar la clave</button>
+      </div>
+      <p style="margin:6px 0;font-size:13px;color:var(--suave)">Es un token de GitHub (<i>fine-grained</i>) con acceso solo al repositorio <b>ammdg/APPs</b> y permiso
+        <b>Contents: Read and write</b>. Se guarda solo en este navegador y solo se envía a api.github.com.</p>
     </div>
-    <div style="font-size:14px;margin-top:14px">Si no funciona: abre el calendario en la web oficial con tu grupo elegido y pulsa el marcador <b>«Actualizar partidos»</b>.</div>
-    <div class="acciones">
-      <a class="boton principal" href="https://juegosdeportivos.ecmadrid.org/Calendarios/CalendarioTemporada">Abrir web del calendario</a>
-    </div>
-  </div>
+  </details>
 
   <details class="tarjeta" id="instalar">
     <summary>Instalar el marcador «Actualizar partidos»</summary>
@@ -198,9 +210,8 @@
         <li>Con esta página abierta, pulsa <b>Compartir</b> (el cuadrado con la flecha) → <b>Añadir marcador</b>. Guárdalo en <b>Favoritos</b>.</li>
         <li>Abre los marcadores (el icono del libro) → <b>Editar</b> → toca el marcador que acabas de crear.
           Cambia el nombre a <b>Actualizar partidos</b>, borra la dirección y <b>pega el código</b>. Pulsa OK.</li>
-        <li>Para actualizar: abre la <a href="https://juegosdeportivos.ecmadrid.org/Calendarios/CalendarioTemporada">web del calendario</a>,
-          elige Deporte, Competición y Grupo (la web lo recuerda para la próxima vez), espera a que salgan los partidos
-          y ábrelo desde la <b>lista de marcadores</b> (Favoritos). No lo abras escribiendo su nombre en la barra de direcciones: ahí Safari no deja ejecutarlo («No se puede ejecutar el script»).</li>
+        <li>Para actualizar: abre la <a href="https://juegosdeportivos.ecmadrid.org/Calendarios/CalendarioTemporada">web oficial</a>
+          (no hace falta elegir nada: el marcador ya sabe cuál es el grupo) y ábrelo desde la <b>lista de marcadores</b> (Favoritos). No lo abras escribiendo su nombre en la barra de direcciones: ahí Safari no deja ejecutarlo («No se puede ejecutar el script»).</li>
       </ol>
       <b>En un ordenador</b>
       <p style="margin:6px 0">Arrastra este enlace a la barra de marcadores: <a id="enlaceMarcador" class="boton peq" href="#">⚽ Actualizar partidos</a></p>
@@ -248,6 +259,7 @@
   }
   function valido(d) { return d && d.v === 1 && Array.isArray(d.partidos) && Array.isArray(d.jornadas); }
 
+  var recienImportado = false;
   function importarDesdeHash() {
     var m = location.hash.match(/^#datos=([A-Za-z0-9_-]+)/);
     if (!m) return;
@@ -256,6 +268,7 @@
       if (!valido(d)) throw new Error('formato');
       datos = d;
       escribirLS(CLAVE, JSON.stringify(d));
+      recienImportado = true;
       toast('Calendario actualizado: ' + d.partidos.length + ' partidos');
     } catch (e) {
       toast('No se pudieron leer los datos del enlace');
@@ -436,7 +449,6 @@
     var hay = valido(datos);
     $('vacio').hidden = hay;
     $('contenido').hidden = !hay;
-    $('instalar').open = !hay;
     if (!hay) { $('pie').textContent = ''; return; }
     var eq = equipoElegido();
     var sel = $('equipo');
@@ -451,11 +463,10 @@
     var dias = (Date.now() - at) / 86400000;
     $('pie').innerHTML = 'Datos leídos de <a href="' + ORIGEN + '/Calendarios/CalendarioTemporada">juegosdeportivos.ecmadrid.org</a> el ' +
       esc(at.toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })) +
-      (datos.origen === 'servidor' ? ' (actualización automática cada 2 horas, de 7:00 a 23:00).' :
-       datos.origen === 'directo' ? ' directamente desde este móvil.' : ' con el marcador. Los cambios de última hora solo aparecen al actualizar.');
+      (datos.origen === 'servidor' ? ' (actualización automática cada 2 horas, de 7:00 a 23:00).' : '. Si cambia algo de última hora, puede tardar en aparecer aquí.');
     var av = $('avisoCaduco');
     av.hidden = dias < 4;
-    av.textContent = 'Los datos tienen ' + Math.floor(dias) + ' días: actualízalos por si ha cambiado algún horario.';
+    av.textContent = 'Los datos tienen ' + Math.floor(dias) + ' días: puede haber cambiado algún horario. Confírmalo en la web oficial.';
   }
 
   // ---------- Calendario (.ics) ----------
@@ -537,7 +548,7 @@
     navigator.clipboard.writeText(codigoMarcador).then(function () { toast('Código copiado. Pégalo como dirección del marcador.'); },
       function () { var t = $('codigo'); t.closest('details').open = true; t.focus(); t.select(); toast('Selecciona y copia el código'); });
   });
-  window.addEventListener('hashchange', function () { importarDesdeHash(); pintar(); });
+  window.addEventListener('hashchange', function () { recienImportado = false; importarDesdeHash(); pintar(); if (recienImportado) publicar(datos, false); });
 
   // ---------- Inicio ----------
   try { var g = JSON.parse(leerLS(CLAVE) || 'null'); if (valido(g)) datos = g; } catch (e) {}
@@ -546,123 +557,59 @@
   prepararMarcador();
   cargarDelServidor();
 
-  // ---------- Lectura directa desde el móvil ----------
-  // La web oficial solo responde a IPs españolas; el móvil de quien usa la app lo es. Se usan las
-  // mismas llamadas que el marcador. Sin cabeceras propias (como X-Requested-With) para que el
-  // navegador no tenga que pedir permiso previo (preflight). Funciona solo si la web oficial permite
-  // que otras webs lean sus respuestas (CORS); si no, el navegador lo bloquea y se avisa.
-  var IDS_POR_DEFECTO = { IdDeporte: 2, IdCompeticion: 113, IdCategoria: 306, IdGrupo: 184 };
-  var SEL_POR_DEFECTO = { deporte: 'FÚTBOL SALA', competicion: 'ALEVÍN MIXTO', categoria: '', grupo: 'Grupo 8' };
-  var CLAVE_DIRECTO = 'partidos.directo';
-  var MIN_ENTRE_LECTURAS = 30; // minutos: no se vuelve a leer al abrir si los datos son más recientes
-  var leyendo = false;
+  // ---------- Publicar para todo el equipo ----------
+  // Quien publica guarda en su navegador un token de GitHub. Cuando llegan datos del marcador, la app
+  // los sube a partidos/datos.json del repositorio y GitHub Pages los sirve a todos los demás.
+  var CLAVE_TOKEN = 'partidos.token';
+  var REPO = 'ammdg/APPs', RUTA = 'partidos/datos.json', RAMA = 'main';
+  var publicando = false;
 
-  function estadoDirecto(t) { $('estadoDirecto').textContent = t; }
-  async function leerApi(ruta, params) {
-    var url = ORIGEN + ruta + (ruta.indexOf('?') >= 0 ? '&' : '?') + new URLSearchParams(params).toString();
-    var r = await fetch(url, { credentials: 'omit', cache: 'no-store' });
-    if (!r.ok) throw new Error('la web respondió ' + r.status);
-    var j = JSON.parse(await r.text());
-    if (typeof j === 'string') j = JSON.parse(j);
-    return j;
+  function pintarClave() {
+    var t = leerLS(CLAVE_TOKEN);
+    $('estadoClave').textContent = t ? 'Guardada en este móvil: los datos que traiga el marcador se publican para todos.' : 'Este móvil no tiene clave: los datos del marcador solo se ven aquí.';
+    $('formClave').hidden = !!t;
+    $('btnBorrarClave').hidden = !t;
+    $('btnPublicar').hidden = !t;
   }
-  function listaApi(r) { return Array.isArray(r) ? r : ((r && (r.data || r.items)) || []); }
-  function fechaApi(v) {
-    if (v == null || v === '') return null;
-    var m = String(v).match(/Date\((-?\d+)/);
-    var d = m ? new Date(Number(m[1])) : new Date(v);
-    if (isNaN(d)) return null;
-    var p = function (n) { return String(n).padStart(2, '0'); };
-    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+  function b64Utf8(txt) { var b = new TextEncoder().encode(txt), s = ''; for (var i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+  async function gh(metodo, cuerpo, token) {
+    var url = 'https://api.github.com/repos/' + REPO + '/contents/' + RUTA + (metodo === 'GET' ? '?ref=' + RAMA : '');
+    var r = await fetch(url, { method: metodo, cache: 'no-store', headers: Object.assign({ 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + token },
+      cuerpo ? { 'Content-Type': 'application/json' } : {}), body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+    if (metodo === 'GET' && r.status === 404) return null;
+    if (!r.ok) throw new Error(r.status === 401 ? 'la clave no es válida o ha caducado' : r.status === 403 || r.status === 404 ? 'la clave no tiene permiso de escritura en ' + REPO : 'GitHub respondió ' + r.status);
+    return r.json();
   }
-  function escudoApi(u) { if (!u) return ''; try { return new URL(u, ORIGEN).href; } catch (e) { return ''; } }
-
-  async function descargarDirecto(ids, sel) {
-    var info = await leerApi('/Calendarios/ObtenerDatosJornadaGrupo', Object.assign({}, ids, { IdJornada: 0, IdEquipo: 0 }));
-    var jornadas = (info && info.jornadas) || [];
-    if (!jornadas.length) throw new Error('la web no devolvió jornadas');
-    var partidos = [], nRes = 0, fallosRes = 0;
-    for (var k = 0; k < jornadas.length; k++) {
-      var jo = jornadas[k];
-      estadoDirecto('Leyendo jornada ' + (k + 1) + ' de ' + jornadas.length + '…');
-      var r = await leerApi('/api/JornadaEnfrentamientosPorGrupo?action=ObtenerEnfrentamientosGrupoListado', Object.assign({}, ids, { IdJornada: jo.Id, IdEquipo: 0 }));
-      listaApi(r).forEach(function (it) {
-        var c = it.CampoJuego || {};
-        partidos.push({
-          id: it.Id, j: jo.NumeroJornada, f: fechaApi(it.FechaHora),
-          l: it.EquipoLocal || '', v: it.EquipoVisitante || '', il: it.IdEquipoLocal || 0, iv: it.IdEquipoVisitante || 0,
-          el: escudoApi(it.URLEscudoEquipoLocal), ev: escudoApi(it.URLEscudoEquipoVisitante),
-          campo: (String(it.Campo || '').trim().toLowerCase() === 'sin campo asignado') ? '' : (c.Nombre || it.Campo || ''),
-          dir: [c.Direccion, [c.CP, c.Municipio].filter(Boolean).join(' - ')].filter(Boolean).join(', '),
-          lat: it.Latitud || null, lon: it.Longitud || null, est: it.IdEstadoPartido || 0,
-          mod: !!(it.CambioAdministrador || (it.SolicitudesModificaciones || []).some(function (s) { return s.IdEstadoSolicitud === 6; }))
-        });
-      });
-      if (!jo.Fecha || new Date(jo.Fecha).getTime() <= Date.now() + 86400000) {
-        try {
-          var rr = await leerApi('/api/JornadaResultadosPorGrupo?action=ObtenerResultadosGrupoListado', { IdGrupo: ids.IdGrupo, IdJornada: jo.Id, IdEquipo: 0 });
-          listaApi(rr).forEach(function (x) {
-            if (x.ResultadoEquipoLocal == null && x.ResultadoEquipoVisitante == null) return;
-            var p = partidos.filter(function (q) { return q.j === jo.NumeroJornada && (q.id === x.Id || (q.il === x.IdEquipoLocal && q.iv === x.IdEquipoVisitante)); })[0];
-            if (!p) return;
-            p.rl = x.ResultadoEquipoLocal; p.rv = x.ResultadoEquipoVisitante; p.gan = x.IdEquipoGanador || 0; nRes++;
-          });
-        } catch (e) { fallosRes++; }
-      }
-    }
-    var clasificacion = null;
+  async function publicar(d, aMano) {
+    var token = leerLS(CLAVE_TOKEN);
+    if (!token || !valido(d) || publicando) return;
+    publicando = true;
+    toast('Publicando para todo el equipo…');
     try {
-      estadoDirecto('Leyendo la clasificación…');
-      var cl = await leerApi('/Clasificaciones/ObtenerClasificacionJornadaGrupo', { IdGrupo: ids.IdGrupo, IdJornada: 0, IdDeporte: ids.IdDeporte, IdEquipo: 0 });
-      var filas = (cl && cl.clasificacionJornada) || [];
-      if (filas.length) clasificacion = {
-        jornada: cl.jornada ? cl.jornada.NumeroJornada : null,
-        filas: filas.map(function (x) { return { pos: x.Posicion, eq: x.Equipo || '', esc: escudoApi(x.URLEscudo), pts: x.Puntos, pj: x.Disputados, g: x.Ganados, e: x.Empatados, p: x.Perdidos, gf: x.Favor, gc: x.Contra, dif: x.Diferencia }; })
-      };
-    } catch (e) { clasificacion = null; }
-    return {
-      v: 1, at: new Date().toISOString(), origen: 'directo', sel: sel, ids: ids,
-      jornadas: jornadas.map(function (x) { return { id: x.Id, n: x.NumeroJornada, f: fechaApi(x.Fecha) }; }),
-      partidos: partidos, resultados: { leidos: nRes, fallos: fallosRes }, clasificacion: clasificacion
-    };
-  }
-
-  async function actualizarDirecto(aMano) {
-    if (leyendo) return;
-    if (!aMano && datos && (Date.now() - new Date(datos.at)) < MIN_ENTRE_LECTURAS * 60000) {
-      var prev = leerLS(CLAVE_DIRECTO);
-      estadoDirecto(prev === 'bloqueado' ? 'La última vez el navegador no lo permitió.' : '');
-      return;
-    }
-    leyendo = true; $('btnDirecto').disabled = true;
-    var ids = (datos && datos.ids && datos.ids.IdGrupo) ? datos.ids : IDS_POR_DEFECTO;
-    var sel = (datos && datos.sel && datos.sel.grupo) ? datos.sel : SEL_POR_DEFECTO;
-    estadoDirecto('Leyendo la web oficial…');
-    try {
-      var d = await descargarDirecto(ids, sel);
-      datos = d; escribirLS(CLAVE, JSON.stringify(d)); escribirLS(CLAVE_DIRECTO, 'ok');
-      estadoDirecto('Actualizado ahora mismo.');
-      pintar();
-      if (aMano) toast('Actualizado: ' + d.partidos.length + ' partidos');
+      var actual = await gh('GET', null, token);
+      var copia = Object.assign({}, d, { publicado: new Date().toISOString() });
+      await gh('PUT', { message: 'Partidos: datos del ' + new Date(d.at).toLocaleString('es-ES'), content: b64Utf8(JSON.stringify(copia, null, 1)), branch: RAMA, sha: actual ? actual.sha : undefined }, token);
+      toast('Publicado. Los demás lo verán en un par de minutos.');
     } catch (e) {
-      // Un bloqueo del navegador (CORS) o la red caída llegan como TypeError sin más detalle.
-      var bloqueado = e instanceof TypeError;
-      escribirLS(CLAVE_DIRECTO, bloqueado ? 'bloqueado' : 'error');
-      estadoDirecto(bloqueado ? 'No se ha podido: el navegador no deja leer la web oficial desde aquí (o no hay conexión). Usa el marcador.'
-                              : 'No se ha podido: ' + (e && e.message ? e.message : e) + '. Usa el marcador.');
-      if (aMano) toast('No se ha podido actualizar directamente');
-    } finally {
-      leyendo = false; $('btnDirecto').disabled = false;
-    }
+      toast('No se ha podido publicar: ' + (e && e.message ? e.message : e));
+      if (aMano) alert('No se ha podido publicar: ' + (e && e.message ? e.message : e));
+    } finally { publicando = false; }
   }
+  $('btnGuardarClave').addEventListener('click', function () {
+    var t = $('clave').value.trim();
+    if (!/^(github_pat_|ghp_)\w+$/.test(t)) { toast('Eso no parece un token de GitHub'); return; }
+    escribirLS(CLAVE_TOKEN, t); $('clave').value = ''; pintarClave();
+    toast('Clave guardada en este móvil');
+  });
+  $('btnBorrarClave').addEventListener('click', function () { try { localStorage.removeItem(CLAVE_TOKEN); } catch (e) {} pintarClave(); toast('Clave quitada'); });
+  $('btnPublicar').addEventListener('click', function () { if (valido(datos)) publicar(datos, true); else toast('No hay datos que publicar'); });
+  pintarClave();
+  if (recienImportado) publicar(datos, false);
 
-  // Se arranca aquí, con todo lo anterior ya definido.
-  actualizarDirecto(false);
   // Al volver a la app (p. ej. desde otra app del iPhone) se mira si hay datos nuevos.
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { cargarDelServidor(); actualizarDirecto(false); } });
-  $('btnDirecto').addEventListener('click', function () { actualizarDirecto(true); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) cargarDelServidor(); });
 
-  // Datos que sube el servidor de Madrid (partidos/datos.json). Se usan si son más recientes
+  // Datos publicados (partidos/datos.json), por quien publica o por el servidor de Madrid. Se usan si son más recientes
   // que los que hay en el navegador (los del marcador siguen valiendo como respaldo).
   function cargarDelServidor() {
     fetch('datos.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
