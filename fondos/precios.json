@@ -264,11 +264,19 @@
     ],
     [
      "2026-12-08",
-     12.29
+     12.294
+    ],
+    [
+     "2026-12-09",
+     12.289
+    ],
+    [
+     "2026-12-10",
+     12.08
     ]
    ],
    "nombre": "iShares Developed World Index (IE) Acc EUR S",
-   "fuente": "ft",
+   "fuente": "finect",
    "moneda": "EUR"
   },
   "FR0000989626": {
@@ -540,6 +548,14 @@
     [
      "2026-12-08",
      44834.44
+    ],
+    [
+     "2026-12-09",
+     44837.75
+    ],
+    [
+     "2026-12-10",
+     44840.7
     ]
    ],
    "nombre": "Groupama Trésorerie IC",
@@ -815,6 +831,14 @@
     [
      "2026-12-08",
      105.1982
+    ],
+    [
+     "2026-12-09",
+     105.2689
+    ],
+    [
+     "2026-12-10",
+     105.3274
     ]
    ],
    "nombre": "Vanguard Global Short-Term Bond Index Inv EUR Hedged Acc",
@@ -1094,10 +1118,18 @@
     [
      "2026-12-08",
      133.38
+    ],
+    [
+     "2026-12-09",
+     133.54
+    ],
+    [
+     "2026-12-10",
+     133.67
     ]
    ],
    "nombre": "DNCA Invest Alpha Bonds A EUR",
-   "fuente": "ft",
+   "fuente": "finect",
    "moneda": "EUR"
   },
   "LU1598719752": {
@@ -1373,10 +1405,18 @@
     [
      "2026-12-08",
      176.94
+    ],
+    [
+     "2026-12-09",
+     177.4
+    ],
+    [
+     "2026-12-10",
+     177.64
     ]
    ],
    "nombre": "Cobas International Fund-P Acc EUR",
-   "fuente": "ft",
+   "fuente": "finect",
    "moneda": "EUR"
   },
   "IE00B42W4L06": {
@@ -1648,6 +1688,14 @@
     [
      "2026-12-08",
      435.1743
+    ],
+    [
+     "2026-12-09",
+     437.0976
+    ],
+    [
+     "2026-12-10",
+     430.6499
     ]
    ],
    "nombre": "Vanguard Global Small-Cap Index Fund EUR Acc",
@@ -1918,11 +1966,19 @@
     ],
     [
      "2026-12-08",
-     12.93
+     12.932
+    ],
+    [
+     "2026-12-09",
+     12.856
+    ],
+    [
+     "2026-12-10",
+     12.985
     ]
    ],
    "nombre": "iShares Emerging Markets Index (IE) Acc EUR S",
-   "fuente": "ft",
+   "fuente": "finect",
    "moneda": "EUR"
   },
   "LU0329355670": {
@@ -2190,6 +2246,14 @@
     [
      "2026-12-08",
      371.26
+    ],
+    [
+     "2026-12-09",
+     373.8
+    ],
+    [
+     "2026-12-10",
+     366.31
     ]
    ],
    "nombre": "Robeco QI EM Active Equities D EUR",
@@ -2197,5 +2261,5 @@
    "moneda": "EUR"
   }
  },
- "actualizado": "2026-12-09T15:29:14+00:00"
+ "actualizado": "2026-12-11T21:27:53+00:00"
 }
