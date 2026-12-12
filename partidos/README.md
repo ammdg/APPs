@@ -23,6 +23,14 @@ Ese archivo lo publica:
    `ammdg.github.io`, así que solo deben publicarse ahí páginas de confianza.
 2. **Servidor en Madrid** (opcional, `servidor/`): sube `partidos/datos.json` cada 2 horas.
 
+Además, **intermediario en Cloudflare Workers** (`cloudflare/worker.js`, plan gratuito): cada vez que
+alguien abre la app (si sus datos tienen más de 10 minutos), la app se los pide al Worker. Cloudflare lo
+ejecuta en su centro de Madrid para quien está en España, la web oficial lo acepta (comprobado con
+`cloudflare/prueba.js` el 12/12/2026: salida por 104.22.136.14, Madrid) y el Worker devuelve los datos
+con permiso CORS. Reutiliza la última lectura 15 minutos. La dirección del Worker va en `URL_CLOUDFLARE`
+en `index.html`. Riesgo: Cloudflare no garantiza desde qué IP sale, así que si un día sale por una que
+la web no considera española, fallará y la app seguirá con los últimos datos que tenga.
+
 La app usa siempre los datos más recientes entre los publicados y los que tenga guardados el navegador.
 
 ### Servidor (Oracle Cloud, región Madrid)
