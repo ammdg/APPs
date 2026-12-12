@@ -11,27 +11,18 @@ La web oficial solo acepta conexiones desde IPs españolas (comprobado: falla de
 con VPN fuera de España; funciona desde el móvil) y no deja que otras webs lean sus respuestas (CORS:
 comprobado desde la app en un iPhone). Por eso la app no puede leerla por sí misma.
 
-Todo el equipo lee `partidos/datos.json`, que sirve GitHub Pages: solo hay que abrir la dirección.
-Ese archivo lo publica:
+**Cómo se actualiza:** al abrir la app (si sus datos tienen más de 10 minutos) se los pide al
+**intermediario en Cloudflare Workers** (`cloudflare/worker.js`, plan gratuito, en
+https://partidos.ammdg.workers.dev). Cloudflare lo ejecuta en su centro de Madrid para quien está en
+España, la web oficial lo acepta (comprobado con `cloudflare/prueba.js` el 12/12/2026: salida por
+104.22.136.14, Madrid) y el Worker devuelve los datos con permiso CORS. Reutiliza la última lectura
+15 minutos. La dirección va en `URL_CLOUDFLARE` en `index.html`. Riesgo: Cloudflare no garantiza desde
+qué IP sale; si un día sale por una que la web no considera española, fallará y la app seguirá con los
+últimos datos guardados en el navegador.
 
-1. **Quien publica, desde su móvil:** abre la web oficial y pulsa el marcador «Actualizar partidos»
-   (`marcador.js`; si en la página no hay un grupo elegido usa el del equipo, Id 2/113/306/184). La app
-   recibe los datos y, si ese navegador tiene guardada la clave de publicación (sección «Para quien
-   publica los datos»), los sube a `partidos/datos.json` con la API de GitHub. La clave es un token
-   *fine-grained* con acceso solo a `ammdg/APPs` y permiso *Contents: Read and write*; se guarda en el
-   `localStorage` de ese navegador. Ojo: ese almacenamiento es común a todas las páginas de
-   `ammdg.github.io`, así que solo deben publicarse ahí páginas de confianza.
-2. **Servidor en Madrid** (opcional, `servidor/`): sube `partidos/datos.json` cada 2 horas.
-
-Además, **intermediario en Cloudflare Workers** (`cloudflare/worker.js`, plan gratuito): cada vez que
-alguien abre la app (si sus datos tienen más de 10 minutos), la app se los pide al Worker. Cloudflare lo
-ejecuta en su centro de Madrid para quien está en España, la web oficial lo acepta (comprobado con
-`cloudflare/prueba.js` el 12/12/2026: salida por 104.22.136.14, Madrid) y el Worker devuelve los datos
-con permiso CORS. Reutiliza la última lectura 15 minutos. La dirección del Worker va en `URL_CLOUDFLARE`
-en `index.html`. Riesgo: Cloudflare no garantiza desde qué IP sale, así que si un día sale por una que
-la web no considera española, fallará y la app seguirá con los últimos datos que tenga.
-
-La app usa siempre los datos más recientes entre los publicados y los que tenga guardados el navegador.
+**Respaldo:** el marcador «Actualizar partidos» (`marcador.js`), que se pulsa en Safari estando en la web
+oficial y abre la app con los datos (si en la página no hay grupo elegido usa el del equipo,
+Id 2/113/306/184). La app también lee `partidos/datos.json` si existe (lo subiría el servidor de abajo).
 
 ### Servidor (Oracle Cloud, región Madrid)
 
