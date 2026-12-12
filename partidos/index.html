@@ -613,7 +613,7 @@
   // ---------- Intermediario en Cloudflare (cloudflare/worker.js) ----------
   // Cloudflare lo ejecuta en Madrid para quien abre la app desde España; él lee la web oficial y
   // devuelve los datos ya preparados. Si falla, se siguen usando los guardados o los publicados.
-  var URL_CLOUDFLARE = '';
+  var URL_CLOUDFLARE = 'https://partidos.ammdg.workers.dev/';
   var MIN_CLOUDFLARE = 10; // minutos: no se vuelve a pedir si los datos son más recientes
   var pidiendoCf = false;
   function cargarDeCloudflare() {
