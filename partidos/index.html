@@ -145,9 +145,8 @@
 
   <!-- Sin datos todavía -->
   <section id="vacio" class="tarjeta vacio" hidden>
-    <h2>Todavía no hay calendario publicado</h2>
-    <p style="margin:0;color:var(--suave)">Quien lleva la app en el equipo lo publica desde su móvil y aparecerá aquí para todos.
-      Vuelve a abrir la app en un rato.</p>
+    <h2 id="vacioTitulo">Cargando el calendario…</h2>
+    <p id="vacioTexto" style="margin:0;color:var(--suave)">Se está leyendo de la web oficial de Juegos Deportivos. Tarda unos segundos.</p>
   </section>
 
   <!-- Con datos -->
@@ -174,34 +173,10 @@
     <div id="lista" class="lista" style="margin-top:10px"></div>
   </section>
 
-  <details class="tarjeta" id="admin">
-    <summary>Para quien publica los datos</summary>
-    <div class="cuerpo">
-      <p style="margin:0 0 8px">El resto del equipo solo abre esta página: ve el último calendario publicado, sin instalar nada.
-        Para publicarlo hace falta un móvil con conexión de España (la web oficial no responde a otras) con el marcador y la clave de publicación:</p>
-      <ol class="pasos">
-        <li>Abre la web oficial y pulsa el marcador <b>«Actualizar partidos»</b> desde la lista de Favoritos.
-          <div class="acciones"><a class="boton peq principal" href="https://juegosdeportivos.ecmadrid.org/Calendarios/CalendarioTemporada">Abrir web oficial</a></div></li>
-        <li>Vuelve sola a esta app con los datos y, si este móvil tiene la clave guardada, los publica para todos (tardan un par de minutos en llegar a los demás).</li>
-      </ol>
-      <b>Clave de publicación</b>
-      <p style="margin:6px 0" id="estadoClave"></p>
-      <div class="acciones" id="formClave">
-        <input type="password" id="clave" autocomplete="off" placeholder="github_pat_…" style="flex:1;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid var(--borde, #ccc);font:inherit;background:transparent;color:inherit">
-        <button class="boton peq principal" id="btnGuardarClave" type="button">Guardar</button>
-      </div>
-      <div class="acciones">
-        <button class="boton peq" id="btnPublicar" type="button">Publicar ahora los datos de este móvil</button>
-        <button class="boton peq" id="btnBorrarClave" type="button">Quitar la clave</button>
-      </div>
-      <p style="margin:6px 0;font-size:13px;color:var(--suave)">Es un token de GitHub (<i>fine-grained</i>) con acceso solo al repositorio <b>ammdg/APPs</b> y permiso
-        <b>Contents: Read and write</b>. Se guarda solo en este navegador y solo se envía a api.github.com.</p>
-    </div>
-  </details>
-
   <details class="tarjeta" id="instalar">
-    <summary>Instalar el marcador «Actualizar partidos»</summary>
+    <summary>Si no se actualiza solo: el marcador «Actualizar partidos»</summary>
     <div class="cuerpo">
+      <p style="margin:0 0 8px">Normalmente no hace falta: la app se actualiza sola al abrirla. Si algún día no lo hace, con este marcador de Safari puedes traer los datos desde la web oficial.</p>
       <b>En el iPhone (Safari)</b>
       <ol class="pasos">
         <li>Pulsa <b>Copiar código</b>.
@@ -259,7 +234,6 @@
   }
   function valido(d) { return d && d.v === 1 && Array.isArray(d.partidos) && Array.isArray(d.jornadas); }
 
-  var recienImportado = false;
   function importarDesdeHash() {
     var m = location.hash.match(/^#datos=([A-Za-z0-9_-]+)/);
     if (!m) return;
@@ -268,7 +242,6 @@
       if (!valido(d)) throw new Error('formato');
       datos = d;
       escribirLS(CLAVE, JSON.stringify(d));
-      recienImportado = true;
       toast('Calendario actualizado: ' + d.partidos.length + ' partidos');
     } catch (e) {
       toast('No se pudieron leer los datos del enlace');
@@ -549,7 +522,7 @@
     navigator.clipboard.writeText(codigoMarcador).then(function () { toast('Código copiado. Pégalo como dirección del marcador.'); },
       function () { var t = $('codigo'); t.closest('details').open = true; t.focus(); t.select(); toast('Selecciona y copia el código'); });
   });
-  window.addEventListener('hashchange', function () { recienImportado = false; importarDesdeHash(); pintar(); if (recienImportado) publicar(datos, false); });
+  window.addEventListener('hashchange', function () { importarDesdeHash(); pintar(); });
 
   // ---------- Inicio ----------
   try { var g = JSON.parse(leerLS(CLAVE) || 'null'); if (valido(g)) datos = g; } catch (e) {}
@@ -557,55 +530,6 @@
   pintar();
   prepararMarcador();
   cargarDelServidor();
-
-  // ---------- Publicar para todo el equipo ----------
-  // Quien publica guarda en su navegador un token de GitHub. Cuando llegan datos del marcador, la app
-  // los sube a partidos/datos.json del repositorio y GitHub Pages los sirve a todos los demás.
-  var CLAVE_TOKEN = 'partidos.token';
-  var REPO = 'ammdg/APPs', RUTA = 'partidos/datos.json', RAMA = 'main';
-  var publicando = false;
-
-  function pintarClave() {
-    var t = leerLS(CLAVE_TOKEN);
-    $('estadoClave').textContent = t ? 'Guardada en este móvil: los datos que traiga el marcador se publican para todos.' : 'Este móvil no tiene clave: los datos del marcador solo se ven aquí.';
-    $('formClave').hidden = !!t;
-    $('btnBorrarClave').hidden = !t;
-    $('btnPublicar').hidden = !t;
-  }
-  function b64Utf8(txt) { var b = new TextEncoder().encode(txt), s = ''; for (var i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
-  async function gh(metodo, cuerpo, token) {
-    var url = 'https://api.github.com/repos/' + REPO + '/contents/' + RUTA + (metodo === 'GET' ? '?ref=' + RAMA : '');
-    var r = await fetch(url, { method: metodo, cache: 'no-store', headers: Object.assign({ 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + token },
-      cuerpo ? { 'Content-Type': 'application/json' } : {}), body: cuerpo ? JSON.stringify(cuerpo) : undefined });
-    if (metodo === 'GET' && r.status === 404) return null;
-    if (!r.ok) throw new Error(r.status === 401 ? 'la clave no es válida o ha caducado' : r.status === 403 || r.status === 404 ? 'la clave no tiene permiso de escritura en ' + REPO : 'GitHub respondió ' + r.status);
-    return r.json();
-  }
-  async function publicar(d, aMano) {
-    var token = leerLS(CLAVE_TOKEN);
-    if (!token || !valido(d) || publicando) return;
-    publicando = true;
-    toast('Publicando para todo el equipo…');
-    try {
-      var actual = await gh('GET', null, token);
-      var copia = Object.assign({}, d, { publicado: new Date().toISOString() });
-      await gh('PUT', { message: 'Partidos: datos del ' + new Date(d.at).toLocaleString('es-ES'), content: b64Utf8(JSON.stringify(copia, null, 1)), branch: RAMA, sha: actual ? actual.sha : undefined }, token);
-      toast('Publicado. Los demás lo verán en un par de minutos.');
-    } catch (e) {
-      toast('No se ha podido publicar: ' + (e && e.message ? e.message : e));
-      if (aMano) alert('No se ha podido publicar: ' + (e && e.message ? e.message : e));
-    } finally { publicando = false; }
-  }
-  $('btnGuardarClave').addEventListener('click', function () {
-    var t = $('clave').value.trim();
-    if (!/^(github_pat_|ghp_)\w+$/.test(t)) { toast('Eso no parece un token de GitHub'); return; }
-    escribirLS(CLAVE_TOKEN, t); $('clave').value = ''; pintarClave();
-    toast('Clave guardada en este móvil');
-  });
-  $('btnBorrarClave').addEventListener('click', function () { try { localStorage.removeItem(CLAVE_TOKEN); } catch (e) {} pintarClave(); toast('Clave quitada'); });
-  $('btnPublicar').addEventListener('click', function () { if (valido(datos)) publicar(datos, true); else toast('No hay datos que publicar'); });
-  pintarClave();
-  if (recienImportado) publicar(datos, false);
 
   // Al volver a la app (p. ej. desde otra app del iPhone) se mira si hay datos nuevos.
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { cargarDelServidor(); cargarDeCloudflare(); } });
@@ -626,11 +550,17 @@
       datos = d;
       escribirLS(CLAVE, JSON.stringify(d));
       pintar();
-    }).catch(function () {}).then(function () { pidiendoCf = false; });
+    }).catch(function () {}).then(function () {
+      pidiendoCf = false;
+      if (!valido(datos)) {
+        $('vacioTitulo').textContent = 'No se ha podido cargar el calendario';
+        $('vacioTexto').textContent = 'La web oficial no ha respondido. Vuelve a abrir la app en un rato.';
+      }
+    });
   }
   cargarDeCloudflare();
 
-  // Datos publicados (partidos/datos.json), por quien publica o por el servidor de Madrid. Se usan si son más recientes
+  // Datos publicados en partidos/datos.json (si algún día se usa el servidor de Madrid). Se usan si son más recientes
   // que los que hay en el navegador (los del marcador siguen valiendo como respaldo).
   function cargarDelServidor() {
     fetch('datos.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
