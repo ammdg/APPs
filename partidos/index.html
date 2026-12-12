@@ -65,6 +65,7 @@
 
   .pestanas { display: flex; background: var(--panel); border: 1px solid var(--borde); border-radius: 11px; padding: 3px; gap: 3px; }
   .pestanas button { flex: 1; border: 0; background: transparent; padding: 8px 6px; border-radius: 8px; font-weight: 600; font-size: 14px; color: var(--suave); cursor: pointer; }
+  .pestanas button { white-space: nowrap; }
   .pestanas button[aria-pressed="true"] { background: var(--acento); color: var(--sobre-acento); }
 
   .lista { display: flex; flex-direction: column; gap: 8px; }
@@ -152,25 +153,32 @@
   <!-- Con datos -->
   <section id="contenido" hidden>
     <select id="equipo" class="equipo-sel" aria-label="Equipo"></select>
-    <h2 id="proximoTitulo">Próximo partido</h2>
-    <div id="proximo"></div>
 
-    <div class="acciones">
-      <button class="boton principal" id="btnCalendario" type="button">📅 Añadir al calendario</button>
-      <button class="boton" id="btnCompartir" type="button">Compartir</button>
+    <div class="pestanas secciones" role="group" aria-label="Sección" style="margin-top:12px">
+      <button type="button" data-seccion="calendario" aria-pressed="true">Partidos</button>
+      <button type="button" data-seccion="resultados" aria-pressed="false">Resultados</button>
+      <button type="button" data-seccion="clasificacion" aria-pressed="false">Clasificación</button>
     </div>
 
-    <div class="pestanas secciones" role="group" aria-label="Sección" style="margin-top:22px">
-      <button type="button" data-seccion="calendario" aria-pressed="true">📅 Calendario</button>
-      <button type="button" data-seccion="resultados" aria-pressed="false">🏆 Resultados</button>
+    <div id="bloqueProximo">
+      <h2 id="proximoTitulo">Próximo partido</h2>
+      <div id="proximo"></div>
+      <div class="acciones">
+        <button class="boton principal" id="btnCalendario" type="button">📅 Añadir al calendario</button>
+        <button class="boton" id="btnCompartir" type="button">Compartir</button>
+      </div>
     </div>
-    <div id="clasificacion" hidden style="margin-top:18px"></div>
-    <h2 id="tituloSeccion">Próximos partidos</h2>
-    <div class="pestanas vistas" role="group" aria-label="Vista">
-      <button type="button" data-vista="equipo" aria-pressed="true">Mi equipo</button>
-      <button type="button" data-vista="grupo" aria-pressed="false">Todo el grupo</button>
+
+    <div id="clasificacion" hidden></div>
+
+    <div id="bloqueLista">
+      <h2 id="tituloSeccion">Próximos partidos</h2>
+      <div class="pestanas vistas" role="group" aria-label="Vista">
+        <button type="button" data-vista="equipo" aria-pressed="true">Mi equipo</button>
+        <button type="button" data-vista="grupo" aria-pressed="false">Todo el grupo</button>
+      </div>
+      <div id="lista" class="lista" style="margin-top:10px"></div>
     </div>
-    <div id="lista" class="lista" style="margin-top:10px"></div>
   </section>
 
   <details class="tarjeta" id="instalar">
@@ -287,10 +295,15 @@
     return url ? '<img class="escudo' + (peq ? ' peq' : '') + '" src="' + esc(url) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">' :
       '<span class="escudo' + (peq ? ' peq' : '') + '" style="display:inline-block"></span>';
   }
+  // Google Maps (se abre en su app si está instalada; si no, en el navegador).
+  function destinoMapa(p) { return (p.lat && p.lon) ? p.lat + ',' + p.lon : (p.dir || ''); }
   function urlMapa(p) {
-    if (p.lat && p.lon) return 'https://maps.apple.com/?ll=' + p.lat + ',' + p.lon + '&q=' + encodeURIComponent(p.campo || p.dir || 'Campo');
-    if (p.dir) return 'https://maps.apple.com/?q=' + encodeURIComponent(p.dir);
-    return '';
+    var d = destinoMapa(p);
+    return d ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(d) : '';
+  }
+  function urlComoLlegar(p) {
+    var d = destinoMapa(p);
+    return d ? 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(d) : '';
   }
   function chips(p, eq) {
     var h = '';
@@ -312,7 +325,7 @@
   function pintarProximo(eq) {
     var p = proximo(eq), cont = $('proximo');
     if (!p) { cont.innerHTML = '<div class="tarjeta proximo"><div class="cuenta">No hay más partidos programados en los datos cargados.</div></div>'; return; }
-    var f = aFecha(p.f), mapa = urlMapa(p);
+    var f = aFecha(p.f), mapa = urlComoLlegar(p);
     var ini = DIAS_LARGOS[f.getDay()];
     cont.innerHTML =
       '<div class="tarjeta proximo">' +
@@ -400,7 +413,7 @@
   }
   function pintarClasificacion() {
     var c = $('clasificacion');
-    c.hidden = seccion !== 'resultados';
+    c.hidden = seccion !== 'clasificacion';
     if (c.hidden) return;
     var eq = equipoElegido(), cl = datos.clasificacion, html = '';
     if (cl && cl.filas && cl.filas.length) {
@@ -412,12 +425,17 @@
       });
       html += '</tbody></table><div class="nota-clas">Clasificación de la web oficial' + (cl.jornada ? ' tras la jornada ' + esc(cl.jornada) : '') + '. PJ jugados · G/E/P ganados, empatados, perdidos · GF/GC goles a favor y en contra (en pantallas anchas) · DG diferencia de goles</div></div>';
     } else {
-      html = '<div class="tarjeta descansa" style="margin-bottom:10px">Aún no hay clasificación en los datos cargados. Vuelve a pulsar el marcador «Actualizar partidos» (versión nueva) en la web del calendario.</div>';
+      html = '<div class="tarjeta descansa" style="margin-bottom:10px">La web oficial todavía no tiene clasificación de este grupo.</div>';
     }
-    c.innerHTML = '<h2 style="margin-top:4px">Clasificación</h2>' + html + '<h2>Partidos jugados</h2>';
+    c.innerHTML = '<h2>Clasificación</h2>' + html;
   }
 
 
+  function aplicarSeccion() {
+    $('bloqueProximo').hidden = seccion !== 'calendario';
+    $('bloqueLista').hidden = seccion === 'clasificacion';
+    $('tituloSeccion').textContent = seccion === 'resultados' ? 'Partidos jugados' : 'Próximos partidos';
+  }
   function pintar() {
     var hay = valido(datos);
     $('vacio').hidden = hay;
@@ -430,6 +448,7 @@
     $('titulo').textContent = 'Partidos';
     $('subtitulo').textContent = [s.deporte, s.competicion, s.categoria, s.grupo].filter(Boolean).join(' · ');
     pintarProximo(eq);
+    aplicarSeccion();
     pintarClasificacion();
     pintarLista(eq);
     var at = new Date(datos.at);
@@ -497,9 +516,9 @@
     b.addEventListener('click', function () {
       seccion = b.dataset.seccion;
       document.querySelectorAll('.pestanas.secciones button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      $('tituloSeccion').hidden = seccion === 'resultados';
+      aplicarSeccion();
       pintarClasificacion();
-      pintarLista(equipoElegido());
+      if (seccion !== 'clasificacion') pintarLista(equipoElegido());
     });
   });
   $('btnCalendario').addEventListener('click', function () {
