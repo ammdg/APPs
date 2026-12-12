@@ -463,7 +463,8 @@
     var dias = (Date.now() - at) / 86400000;
     $('pie').innerHTML = 'Datos leídos de <a href="' + ORIGEN + '/Calendarios/CalendarioTemporada">juegosdeportivos.ecmadrid.org</a> el ' +
       esc(at.toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })) +
-      (datos.origen === 'servidor' ? ' (actualización automática cada 2 horas, de 7:00 a 23:00).' : '. Si cambia algo de última hora, puede tardar en aparecer aquí.');
+      (datos.origen === 'cloudflare' ? '. Se actualiza solo cada vez que abres la app.' :
+       datos.origen === 'servidor' ? ' (actualización automática cada 2 horas, de 7:00 a 23:00).' : '. Si cambia algo de última hora, puede tardar en aparecer aquí.');
     var av = $('avisoCaduco');
     av.hidden = dias < 4;
     av.textContent = 'Los datos tienen ' + Math.floor(dias) + ' días: puede haber cambiado algún horario. Confírmalo en la web oficial.';
@@ -607,7 +608,27 @@
   if (recienImportado) publicar(datos, false);
 
   // Al volver a la app (p. ej. desde otra app del iPhone) se mira si hay datos nuevos.
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) cargarDelServidor(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { cargarDelServidor(); cargarDeCloudflare(); } });
+
+  // ---------- Intermediario en Cloudflare (cloudflare/worker.js) ----------
+  // Cloudflare lo ejecuta en Madrid para quien abre la app desde España; él lee la web oficial y
+  // devuelve los datos ya preparados. Si falla, se siguen usando los guardados o los publicados.
+  var URL_CLOUDFLARE = 'https://partidos.ammdg.workers.dev/';
+  var MIN_CLOUDFLARE = 10; // minutos: no se vuelve a pedir si los datos son más recientes
+  var pidiendoCf = false;
+  function cargarDeCloudflare() {
+    if (!URL_CLOUDFLARE || pidiendoCf) return;
+    if (valido(datos) && Date.now() - new Date(datos.at) < MIN_CLOUDFLARE * 60000) return;
+    pidiendoCf = true;
+    fetch(URL_CLOUDFLARE, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!valido(d)) return;
+      if (valido(datos) && new Date(datos.at) >= new Date(d.at)) return;
+      datos = d;
+      escribirLS(CLAVE, JSON.stringify(d));
+      pintar();
+    }).catch(function () {}).then(function () { pidiendoCf = false; });
+  }
+  cargarDeCloudflare();
 
   // Datos publicados (partidos/datos.json), por quien publica o por el servidor de Madrid. Se usan si son más recientes
   // que los que hay en el navegador (los del marcador siguen valiendo como respaldo).

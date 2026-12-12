@@ -22,7 +22,7 @@ export default {
       const t = await r.text();
       out.datos = { estado: r.status, inicio: t.slice(0, 200) };
     } catch (e) { out.datos = 'error: ' + e.message; }
-    out.resultado = (out.datos && out.datos.estado === 200 && /jornadas/i.test(out.datos.inicio)) ? 'FUNCIONA' : 'NO FUNCIONA';
+    out.resultado = (out.datos && out.datos.estado === 200 && /IdGrupo/.test(out.datos.inicio)) ? 'FUNCIONA' : 'NO FUNCIONA';
     return new Response(JSON.stringify(out, null, 2), { headers: { 'content-type': 'application/json; charset=utf-8' } });
   }
 };
