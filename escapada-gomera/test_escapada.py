@@ -14,8 +14,8 @@ def cfg(**kw):
 
 
 def fin(ida, precio, salida="07:00"):
-    return e.FinDeSemana(ida, ida + timedelta(days=2), float(precio), salida, "16:50", "Binter Canarias",
-                         "MAD → LPA → GMZ")
+    return e.FinDeSemana(ida, ida + timedelta(days=2), float(precio), salida, "11:35", "Binter Canarias",
+                         "MAD → LPA → GMZ", 335)
 
 
 PRECIOS = {date(2027, 3, 5): 221, date(2027, 1, 15): 268, date(2027, 2, 12): 250, date(2027, 4, 9): 300}
@@ -46,7 +46,8 @@ def test_mensaje():
     assert texto.startswith("🏝️ <b>Escapada al Parador de La Gomera</b> · 2 pers. · 2 noches")
     assert "vuelo encontrado para 4 de 22 fines de semana" in texto
     assert "<b>1. vie 5 mar → dom 7 mar: 442 € vuelo (221 €/pers)</b>" in texto
-    assert "   ida 07:00 MAD → LPA → GMZ 16:50 · Binter Canarias" in texto
+    assert "   ida 07:00 MAD → LPA → GMZ 11:35 (5h35) · Binter Canarias" in texto
+    assert "máx. 7 h por trayecto" in texto
     assert "checkin=2027-03-05&amp;checkout=2027-03-07&amp;group_adults=2" in texto
     assert "Siguientes: 9 abr 600 €" in texto
     assert "Sin vuelos en Google con esos horarios (tras dos intentos; a veces Google no los da aunque existan): 1 ene, 8 ene" in texto
@@ -80,6 +81,7 @@ def test_config_real():
     c = e.Config.desde_archivo(e.AQUI / "config.json")
     assert (c.origen, c.destino, c.personas, c.noches) == ("MAD", "GMZ", 2, 2)
     assert (c.ida_hora_desde, c.ida_hora_hasta, c.vuelta_hora_desde, c.vuelta_hora_hasta) == (6, 12, 16, 22)
+    assert c.duracion_max_minutos == 420
 
 
 def test_reintenta_los_que_fallan():
@@ -110,3 +112,42 @@ def test_reintenta_los_sin_vuelo():
 
     encontrados, sin_vuelo, fallidos, avisos = e.buscar(cfg(), date(2026, 12, 14), primero_vacio, 0)
     assert len(encontrados) == 4 and len(sin_vuelo) == 18 and all(n == 2 for n in intentos.values())
+
+
+# ------------------------------------------------------------------ duración máxima (escalas largas)
+
+import fast_flights
+import fast_flights.parser
+from fast_flights.model import Airport, CarbonEmission, Flights, SimpleDatetime, SingleFlight
+
+
+def tramo(o, d, sale, llega, minutos, dia=(2027, 3, 5)):
+    return SingleFlight(Airport(o, o), Airport(d, d), SimpleDatetime(dia, sale), SimpleDatetime(dia, llega),
+                        minutos, "ATR72")
+
+
+# Madrid va una hora por delante de Canarias: 07:00 MAD → 08:45 LPA son 2h45 de vuelo.
+CORTO = [tramo("MAD", "LPA", (7, 0), (8, 45), 165), tramo("LPA", "GMZ", (10, 0), (10, 50), 50)]  # 4h50
+LARGO = [tramo("MAD", "LPA", (7, 0), (8, 45), 165), tramo("LPA", "GMZ", (16, 0), (16, 50), 50)]  # 10h50
+
+
+def test_duracion_con_escala():
+    assert e.duracion_minutos(CORTO) == 165 + 75 + 50
+    assert e.duracion_minutos(LARGO) == 165 + 435 + 50
+    assert e.duracion_minutos(CORTO[:1]) == 165
+
+
+def test_descarta_trayectos_de_mas_de_7_horas(monkeypatch):
+    pedidas = []
+    monkeypatch.setattr(fast_flights, "fetch_flights_html", lambda q: pedidas.append(q) or "ds:1")
+    monkeypatch.setattr(fast_flights.parser, "parse", lambda h: [
+        Flights("x", 111, ["Binter Canarias"], LARGO, CarbonEmission(0, 0)),  # más barato, pero 10h50
+        Flights("x", 133, ["Binter Canarias"], CORTO, CarbonEmission(0, 0)),
+    ])
+    f = e.buscar_fin_de_semana(cfg(), date(2027, 3, 5), date(2027, 3, 7))
+    assert (f.precio, f.duracion_min, f.llegada) == (133, 290, "10:50")
+    info = pedidas[0].pb()
+    assert info.data[0].max_duration_minutes == 420 and info.data[1].max_duration_minutes == 420
+    monkeypatch.setattr(fast_flights.parser, "parse", lambda h: [
+        Flights("x", 111, ["Binter Canarias"], LARGO, CarbonEmission(0, 0))])
+    assert e.buscar_fin_de_semana(cfg(), date(2027, 3, 5), date(2027, 3, 7)) is None

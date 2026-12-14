@@ -10,6 +10,7 @@
   "vuelta_hora_desde": 16,
   "vuelta_hora_hasta": 22,
   "max_escalas": 1,
+  "duracion_max_minutos": 420,
   "mostrar": 8,
   "pausa_segundos": 2,
   "hotel": "Parador de La Gomera"
