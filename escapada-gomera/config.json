@@ -1,0 +1,16 @@
+{
+  "origen": "MAD",
+  "destino": "GMZ",
+  "desde": "2027-01-01",
+  "hasta": "2027-05-31",
+  "noches": 2,
+  "personas": 2,
+  "ida_hora_desde": 6,
+  "ida_hora_hasta": 12,
+  "vuelta_hora_desde": 16,
+  "vuelta_hora_hasta": 22,
+  "max_escalas": 1,
+  "mostrar": 8,
+  "pausa_segundos": 2,
+  "hotel": "Parador de La Gomera"
+}
