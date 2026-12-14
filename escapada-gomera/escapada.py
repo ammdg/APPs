@@ -133,8 +133,9 @@ def buscar_fin_de_semana(cfg: Config, ida: date, vuelta: date) -> FinDeSemana | 
 def buscar(cfg: Config, hoy: date, buscador: Buscador = buscar_fin_de_semana,
            pausa_reintento: float = 10) -> tuple[list[FinDeSemana], list[date], list[date], list[str]]:
     """Devuelve los fines de semana con vuelo (ordenados por precio), los que no tienen, los que no se
-    pudieron consultar y avisos. Los que fallan (Google a veces devuelve una página sin datos) se reintentan
-    una vez al final, con más pausa."""
+    pudieron consultar y avisos. Google a veces devuelve la página sin la lista de vuelos (o sin datos) para
+    un fin de semana que sí tiene vuelos, así que los que fallan o salen sin vuelo se reintentan una vez al
+    final, con más pausa."""
     encontrados: list[FinDeSemana] = []
     sin_vuelo: list[date] = []
     fallidos: list[date] = []
@@ -163,7 +164,8 @@ def buscar(cfg: Config, hoy: date, buscador: Buscador = buscar_fin_de_semana,
     if errores_seguidos >= MAX_ERRORES_SEGUIDOS:
         avisos.append(f"Google Flights falló {errores_seguidos} veces seguidas; búsqueda interrumpida.")
     else:
-        pendientes, fallidos[:] = list(fallidos), []
+        pendientes = sorted(fallidos + sin_vuelo)
+        fallidos[:], sin_vuelo[:] = [], []
         for v in pendientes:  # segundo intento
             time.sleep(pausa_reintento * random.uniform(0.7, 1.3))
             consultar(v)
@@ -217,7 +219,8 @@ def formatear_mensaje(cfg: Config, encontrados: list[FinDeSemana], sin_vuelo: li
         pie += ["", h("Siguientes: " + ", ".join(f"{f.ida.day} {vb.MESES[f.ida.month - 1]} "
                                                  f"{_euros(f.precio * cfg.personas)}" for f in resto))]
     if sin_vuelo:
-        pie += ["", h("Sin vuelo con esos horarios: " + ", ".join(f"{v.day} {vb.MESES[v.month - 1]}"
+        pie += ["", h("Sin vuelos en Google con esos horarios (tras dos intentos; a veces Google no los da "
+                      "aunque existan): " + ", ".join(f"{v.day} {vb.MESES[v.month - 1]}"
                                                                   for v in sin_vuelo))]
     if fallidos:
         pie += ["", h("⚠️ No se pudo consultar (Google no respondió): " + ", ".join(

@@ -49,7 +49,7 @@ def test_mensaje():
     assert "   ida 07:00 MAD → LPA → GMZ 16:50 · Binter Canarias" in texto
     assert "checkin=2027-03-05&amp;checkout=2027-03-07&amp;group_adults=2" in texto
     assert "Siguientes: 9 abr 600 €" in texto
-    assert "Sin vuelo con esos horarios: 1 ene, 8 ene" in texto
+    assert "Sin vuelos en Google con esos horarios (tras dos intentos; a veces Google no los da aunque existan): 1 ene, 8 ene" in texto
 
 
 def test_mensaje_cabe_en_telegram():
@@ -99,3 +99,14 @@ def test_reintenta_los_que_fallan():
     texto = e.formatear_mensaje(cfg(), encontrados, sin_vuelo, fallidos, avisos, AHORA)
     assert "⚠️ No se pudo consultar (Google no respondió): 22 ene" in texto
     assert "vuelo encontrado para 4 de 22 fines de semana" in texto
+
+
+def test_reintenta_los_sin_vuelo():
+    intentos = {}
+
+    def primero_vacio(c, ida, vuelta):
+        intentos[ida] = intentos.get(ida, 0) + 1
+        return falso(c, ida, vuelta) if intentos[ida] > 1 else None  # la primera vez Google no da la lista
+
+    encontrados, sin_vuelo, fallidos, avisos = e.buscar(cfg(), date(2026, 12, 14), primero_vacio, 0)
+    assert len(encontrados) == 4 and len(sin_vuelo) == 18 and all(n == 2 for n in intentos.values())
