@@ -35,14 +35,14 @@ def test_viernes_del_periodo():
 
 
 def test_ordenados_por_precio_y_sin_vuelo():
-    encontrados, sin_vuelo, avisos = e.buscar(cfg(), date(2026, 12, 14), falso)
-    assert [f.ida for f in encontrados] == [date(2027, 3, 5), date(2027, 2, 12), date(2027, 1, 15), date(2027, 4, 9)]
+    encontrados, sin_vuelo, fallidos, avisos = e.buscar(cfg(), date(2026, 12, 14), falso, 0)
+    assert fallidos == [] and [f.ida for f in encontrados] == [date(2027, 3, 5), date(2027, 2, 12), date(2027, 1, 15), date(2027, 4, 9)]
     assert len(sin_vuelo) == 18 and avisos == []
 
 
 def test_mensaje():
-    encontrados, sin_vuelo, avisos = e.buscar(cfg(), date(2026, 12, 14), falso)
-    texto = e.formatear_mensaje(cfg(), encontrados, sin_vuelo, avisos, AHORA)
+    encontrados, sin_vuelo, fallidos, avisos = e.buscar(cfg(), date(2026, 12, 14), falso, 0)
+    texto = e.formatear_mensaje(cfg(), encontrados, sin_vuelo, fallidos, avisos, AHORA)
     assert texto.startswith("🏝️ <b>Escapada al Parador de La Gomera</b> · 2 pers. · 2 noches")
     assert "vuelo encontrado para 4 de 22 fines de semana" in texto
     assert "<b>1. vie 5 mar → dom 7 mar: 442 € vuelo (221 €/pers)</b>" in texto
@@ -54,7 +54,7 @@ def test_mensaje():
 
 def test_mensaje_cabe_en_telegram():
     muchos = [fin(date(2027, 1, 1) + timedelta(weeks=i), 200 + i) for i in range(22)]
-    texto = e.formatear_mensaje(cfg(mostrar=22), muchos, [], [], AHORA)
+    texto = e.formatear_mensaje(cfg(mostrar=22), muchos, [], [], [], AHORA)
     assert len(texto) <= e.vb.LIMITE_TELEGRAM and texto.count('<a href="') % 2 == 0
 
 
@@ -65,18 +65,37 @@ def test_interrumpe_si_google_bloquea():
         llamadas.append(ida)
         raise RuntimeError("429")
 
-    encontrados, sin_vuelo, avisos = e.buscar(cfg(), date(2026, 12, 14), roto)
-    assert len(llamadas) == e.MAX_ERRORES_SEGUIDOS and len(sin_vuelo) == 22 and "interrumpida" in avisos[0]
+    encontrados, sin_vuelo, fallidos, avisos = e.buscar(cfg(), date(2026, 12, 14), roto, 0)
+    assert len(llamadas) == e.MAX_ERRORES_SEGUIDOS and len(fallidos) == 22 and "interrumpida" in avisos[0]
 
 
 def test_ejecutar_manda_mensaje(monkeypatch):
     enviados = []
     monkeypatch.setattr(e.vb, "notificar", enviados.append)
-    assert e.ejecutar(cfg(), falso, AHORA) == 0 and len(enviados) == 1
-    assert e.ejecutar(cfg(), lambda *a: None, AHORA) == 1  # ningún vuelo: el workflow sale en rojo
+    assert e.ejecutar(cfg(), falso, AHORA, 0) == 0 and len(enviados) == 1
+    assert e.ejecutar(cfg(), lambda *a: None, AHORA, 0) == 1  # ningún vuelo: el workflow sale en rojo
 
 
 def test_config_real():
     c = e.Config.desde_archivo(e.AQUI / "config.json")
     assert (c.origen, c.destino, c.personas, c.noches) == ("MAD", "GMZ", 2, 2)
     assert (c.ida_hora_desde, c.ida_hora_hasta, c.vuelta_hora_desde, c.vuelta_hora_hasta) == (6, 12, 16, 22)
+
+
+def test_reintenta_los_que_fallan():
+    intentos = {}
+
+    def a_veces(c, ida, vuelta):
+        intentos[ida] = intentos.get(ida, 0) + 1
+        if ida == date(2027, 1, 15) and intentos[ida] == 1:
+            raise RuntimeError("página sin datos")  # falla la primera vez y va bien al reintentar
+        if ida == date(2027, 1, 22):
+            raise RuntimeError("página sin datos")  # falla siempre
+        return falso(c, ida, vuelta)
+
+    encontrados, sin_vuelo, fallidos, avisos = e.buscar(cfg(), date(2026, 12, 14), a_veces, 0)
+    assert date(2027, 1, 15) in [f.ida for f in encontrados] and intentos[date(2027, 1, 15)] == 2
+    assert fallidos == [date(2027, 1, 22)] and date(2027, 1, 22) not in sin_vuelo and avisos == []
+    texto = e.formatear_mensaje(cfg(), encontrados, sin_vuelo, fallidos, avisos, AHORA)
+    assert "⚠️ No se pudo consultar (Google no respondió): 22 ene" in texto
+    assert "vuelo encontrado para 4 de 22 fines de semana" in texto

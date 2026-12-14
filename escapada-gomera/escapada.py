@@ -130,32 +130,44 @@ def buscar_fin_de_semana(cfg: Config, ida: date, vuelta: date) -> FinDeSemana | 
     return mejor
 
 
-def buscar(cfg: Config, hoy: date, buscador: Buscador = buscar_fin_de_semana) -> tuple[list[FinDeSemana], list[date], list[str]]:
-    """Devuelve los fines de semana con vuelo (ordenados por precio), los que no tienen y avisos de error."""
-    encontrados, sin_vuelo, avisos = [], [], []
-    errores = 0
-    for v in cfg.viernes(hoy):
-        domingo = v + timedelta(days=cfg.noches)
-        if errores >= MAX_ERRORES_SEGUIDOS:
-            sin_vuelo.append(v)
-            continue
+def buscar(cfg: Config, hoy: date, buscador: Buscador = buscar_fin_de_semana,
+           pausa_reintento: float = 10) -> tuple[list[FinDeSemana], list[date], list[date], list[str]]:
+    """Devuelve los fines de semana con vuelo (ordenados por precio), los que no tienen, los que no se
+    pudieron consultar y avisos. Los que fallan (Google a veces devuelve una página sin datos) se reintentan
+    una vez al final, con más pausa."""
+    encontrados: list[FinDeSemana] = []
+    sin_vuelo: list[date] = []
+    fallidos: list[date] = []
+    avisos: list[str] = []
+    errores_seguidos = 0
+
+    def consultar(v: date) -> None:
+        nonlocal errores_seguidos
         try:
-            f = buscador(cfg, v, domingo)
-            errores = 0
+            f = buscador(cfg, v, v + timedelta(days=cfg.noches))
+            errores_seguidos = 0
         except Exception as e:  # noqa: BLE001 - un fin de semana que falla no debe parar el resto
-            errores += 1
+            errores_seguidos += 1
             print(f"ERROR {v}: {e!r}", file=sys.stderr)
-            f = None
-            if errores == MAX_ERRORES_SEGUIDOS:
-                avisos.append(f"Google Flights falló {errores} veces seguidas ({type(e).__name__}); "
-                              "búsqueda interrumpida.")
+            fallidos.append(v)
+            return
         print(f"{v}: {f.precio:.0f} € {f.ruta} {f.salida}" if f else f"{v}: sin vuelo")
-        if f:
-            encontrados.append(f)
-        else:
-            sin_vuelo.append(v)
+        (encontrados if f else sin_vuelo).append(f or v)
+
+    for v in cfg.viernes(hoy):
+        if errores_seguidos >= MAX_ERRORES_SEGUIDOS:
+            fallidos.append(v)
+            continue
+        consultar(v)
         time.sleep(cfg.pausa_segundos * random.uniform(0.7, 1.3))
-    return sorted(encontrados, key=lambda f: f.precio), sin_vuelo, avisos
+    if errores_seguidos >= MAX_ERRORES_SEGUIDOS:
+        avisos.append(f"Google Flights falló {errores_seguidos} veces seguidas; búsqueda interrumpida.")
+    else:
+        pendientes, fallidos[:] = list(fallidos), []
+        for v in pendientes:  # segundo intento
+            time.sleep(pausa_reintento * random.uniform(0.7, 1.3))
+            consultar(v)
+    return sorted(encontrados, key=lambda f: f.precio), sorted(sin_vuelo), sorted(fallidos), avisos
 
 
 # --------------------------------------------------------------------------- mensaje
@@ -176,10 +188,10 @@ def _euros(x: float) -> str:
     return f"{x:,.0f} €".replace(",", ".")
 
 
-def formatear_mensaje(cfg: Config, encontrados: list[FinDeSemana], sin_vuelo: list[date], avisos: list[str],
-                      ahora: datetime) -> str:
+def formatear_mensaje(cfg: Config, encontrados: list[FinDeSemana], sin_vuelo: list[date], fallidos: list[date],
+                      avisos: list[str], ahora: datetime) -> str:
     h = vb._html
-    total = len(encontrados) + len(sin_vuelo)
+    total = len(encontrados) + len(sin_vuelo) + len(fallidos)
     lineas = [
         f"🏝️ <b>Escapada al {h(cfg.hotel)}</b> · {cfg.personas} pers. · {cfg.noches} noches",
         f"Ida viernes {cfg.ida_hora_desde}-{cfg.ida_hora_hasta} h · vuelta domingo "
@@ -207,6 +219,9 @@ def formatear_mensaje(cfg: Config, encontrados: list[FinDeSemana], sin_vuelo: li
     if sin_vuelo:
         pie += ["", h("Sin vuelo con esos horarios: " + ", ".join(f"{v.day} {vb.MESES[v.month - 1]}"
                                                                   for v in sin_vuelo))]
+    if fallidos:
+        pie += ["", h("⚠️ No se pudo consultar (Google no respondió): " + ", ".join(
+            f"{v.day} {vb.MESES[v.month - 1]}" for v in fallidos))]
     for a in avisos:
         pie += ["", f"⚠️ {h(a)}"]
     pie += ["", h(f"Vuelo = billete de ida y vuelta más barato de Google Flights (1 adulto × {cfg.personas}), "
@@ -218,10 +233,11 @@ def formatear_mensaje(cfg: Config, encontrados: list[FinDeSemana], sin_vuelo: li
     return "\n".join(lineas + [l for b in bloques for l in b] + pie)
 
 
-def ejecutar(cfg: Config, buscador: Buscador = buscar_fin_de_semana, ahora: datetime | None = None) -> int:
+def ejecutar(cfg: Config, buscador: Buscador = buscar_fin_de_semana, ahora: datetime | None = None,
+             pausa_reintento: float = 10) -> int:
     ahora = ahora or datetime.now(vb.ZONA)
-    encontrados, sin_vuelo, avisos = buscar(cfg, ahora.date(), buscador)
-    texto = formatear_mensaje(cfg, encontrados, sin_vuelo, avisos, ahora)
+    encontrados, sin_vuelo, fallidos, avisos = buscar(cfg, ahora.date(), buscador, pausa_reintento)
+    texto = formatear_mensaje(cfg, encontrados, sin_vuelo, fallidos, avisos, ahora)
     print(texto)
     vb.notificar(texto)
     return 0 if encontrados else 1
