@@ -273,6 +273,10 @@
     [
      "2026-12-10",
      12.08
+    ],
+    [
+     "2026-12-11",
+     12.062
     ]
    ],
    "nombre": "iShares Developed World Index (IE) Acc EUR S",
@@ -563,7 +567,7 @@
     ]
    ],
    "nombre": "Groupama Trésorerie IC",
-   "fuente": "ft",
+   "fuente": "finect",
    "moneda": "EUR"
   },
   "IE00BH65QK91": {
@@ -1134,6 +1138,10 @@
     [
      "2026-12-10",
      133.67
+    ],
+    [
+     "2026-12-11",
+     133.75
     ]
    ],
    "nombre": "DNCA Invest Alpha Bonds A EUR",
@@ -1421,6 +1429,10 @@
     [
      "2026-12-10",
      177.64
+    ],
+    [
+     "2026-12-11",
+     176.1
     ]
    ],
    "nombre": "Cobas International Fund-P Acc EUR",
@@ -1987,6 +1999,10 @@
     [
      "2026-12-10",
      12.985
+    ],
+    [
+     "2026-12-11",
+     12.629
     ]
    ],
    "nombre": "iShares Emerging Markets Index (IE) Acc EUR S",
@@ -2266,6 +2282,10 @@
     [
      "2026-12-10",
      366.31
+    ],
+    [
+     "2026-12-11",
+     366.9
     ]
    ],
    "nombre": "Robeco QI EM Active Equities D EUR",
@@ -2273,5 +2293,5 @@
    "moneda": "EUR"
   }
  },
- "actualizado": "2026-12-13T18:30:02+00:00"
+ "actualizado": "2026-12-14T20:51:34+00:00"
 }
