@@ -18,7 +18,7 @@ los fines de semana más baratos (mismos secretos que la app de vuelos baratos).
 
 `origen`, `destino` (códigos IATA), `desde`/`hasta` (periodo), `noches`, `personas`, horas de salida de
 la ida (`ida_hora_desde`/`ida_hora_hasta`) y de la vuelta (`vuelta_hora_desde`/`vuelta_hora_hasta`),
-`max_escalas`, `mostrar` (cuántos fines de semana con detalle), `pausa_segundos` y `hotel` (nombre que se
+`max_escalas`, `duracion_max_minutos` (duración máxima de cada trayecto con la escala incluida; 420 = 7 h), `mostrar` (cuántos fines de semana con detalle), `pausa_segundos` y `hotel` (nombre que se
 busca en Booking).
 
 ## Ejecución

@@ -44,6 +44,7 @@ class Config:
     vuelta_hora_desde: int = 16
     vuelta_hora_hasta: int = 22
     max_escalas: int = 1
+    duracion_max_minutos: int = 420  # duración máxima de cada trayecto, escala incluida (7 h)
     mostrar: int = 8
     pausa_segundos: float = 2
     hotel: str = "Parador de La Gomera"
@@ -75,16 +76,31 @@ class FinDeSemana:
     llegada: str  # hora de llegada de la ida
     aerolinea: str
     ruta: str  # p. ej. "MAD → LPA → GMZ"
+    duracion_min: int = 0  # duración de la ida, escala incluida
 
 
 Buscador = Callable[[Config, date, date], "FinDeSemana | None"]
+
+
+def duracion_minutos(tramos: list[Any]) -> int:
+    """Duración total del trayecto: lo que duran los vuelos más las esperas en las escalas.
+
+    No se restan horas de llegada y salida porque son locales y Canarias va una hora por detrás.
+    """
+    vuelos = sum(t.duration or 0 for t in tramos)
+    esperas = sum(
+        int((datetime(*b.departure.date, *b.departure.time) - datetime(*a.arrival.date, *a.arrival.time))
+            .total_seconds() // 60)
+        for a, b in zip(tramos, tramos[1:]))
+    return vuelos + esperas
 
 
 def buscar_fin_de_semana(cfg: Config, ida: date, vuelta: date) -> FinDeSemana | None:
     """El billete de ida y vuelta más barato de ese fin de semana con los horarios pedidos (1 adulto).
 
     Google solo devuelve los vuelos de ida (con el precio del billete completo); la vuelta se filtra por hora
-    de salida en la propia consulta.
+    de salida y duración en la propia consulta. La duración de la ida se comprueba además aquí, con los
+    tramos y las esperas (las horas son locales: Madrid y Canarias van con una hora de diferencia).
     """
     from fast_flights import FlightQuery, FlightsNotFound, Passengers, create_query, fetch_flights_html
     from fast_flights.parser import parse
@@ -93,10 +109,10 @@ def buscar_fin_de_semana(cfg: Config, ida: date, vuelta: date) -> FinDeSemana | 
         flights=[
             FlightQuery(date=ida.isoformat(), from_airport=cfg.origen, to_airport=cfg.destino,
                         max_stops=cfg.max_escalas, earliest_departure_hour=cfg.ida_hora_desde,
-                        latest_departure_hour=cfg.ida_hora_hasta),
+                        latest_departure_hour=cfg.ida_hora_hasta, max_duration_minutes=cfg.duracion_max_minutos),
             FlightQuery(date=vuelta.isoformat(), from_airport=cfg.destino, to_airport=cfg.origen,
                         max_stops=cfg.max_escalas, earliest_departure_hour=cfg.vuelta_hora_desde,
-                        latest_departure_hour=cfg.vuelta_hora_hasta),
+                        latest_departure_hour=cfg.vuelta_hora_hasta, max_duration_minutes=cfg.duracion_max_minutos),
         ],
         trip="round-trip",
         passengers=Passengers(adults=1),
@@ -119,11 +135,15 @@ def buscar_fin_de_semana(cfg: Config, ida: date, vuelta: date) -> FinDeSemana | 
         hora = tramos[0].departure.time[0]
         if not cfg.ida_hora_desde <= hora <= cfg.ida_hora_hasta:
             continue
+        duracion = duracion_minutos(tramos)
+        if duracion > cfg.duracion_max_minutos:
+            continue
         f = FinDeSemana(
             ida=ida, vuelta=vuelta, precio=float(r.price),
             salida="%02d:%02d" % tramos[0].departure.time, llegada="%02d:%02d" % tramos[-1].arrival.time,
             aerolinea=", ".join(r.airlines) or "?",
             ruta=" → ".join([tramos[0].from_airport.code] + [t.to_airport.code for t in tramos]),
+            duracion_min=duracion,
         )
         if mejor is None or f.precio < mejor.precio:
             mejor = f
@@ -197,7 +217,8 @@ def formatear_mensaje(cfg: Config, encontrados: list[FinDeSemana], sin_vuelo: li
     lineas = [
         f"🏝️ <b>Escapada al {h(cfg.hotel)}</b> · {cfg.personas} pers. · {cfg.noches} noches",
         f"Ida viernes {cfg.ida_hora_desde}-{cfg.ida_hora_hasta} h · vuelta domingo "
-        f"{cfg.vuelta_hora_desde}-{cfg.vuelta_hora_hasta} h · {_dia(cfg.desde)} - {_dia(cfg.hasta)} {cfg.hasta:%Y}",
+        f"{cfg.vuelta_hora_desde}-{cfg.vuelta_hora_hasta} h · máx. {cfg.duracion_max_minutos // 60} h por trayecto · "
+        f"{_dia(cfg.desde)} - {_dia(cfg.hasta)} {cfg.hasta:%Y}",
         f"🕐 {ahora:%d/%m %H:%M} · vuelo encontrado para {len(encontrados)} de {total} fines de semana",
         "",
         f"✈️ Los {min(cfg.mostrar, len(encontrados))} fines de semana con el vuelo más barato:" if encontrados
@@ -209,7 +230,8 @@ def formatear_mensaje(cfg: Config, encontrados: list[FinDeSemana], sin_vuelo: li
         texto = (f"{i}. {_dia(f.ida)} → {_dia(f.vuelta)}: {_euros(total_vuelo)} vuelo ({_euros(f.precio)}/pers)")
         bloques.append([
             f"<b>{h(texto)}</b>" if i <= 3 else h(texto),
-            h(f"   ida {f.salida} {f.ruta} {f.llegada} · {f.aerolinea}"),
+            h(f"   ida {f.salida} {f.ruta} {f.llegada} ({f.duracion_min // 60}h{f.duracion_min % 60:02d}) · "
+              f"{f.aerolinea}"),
             f'   🏨 <a href="{h(enlace_hotel(cfg, f.ida, f.vuelta))}">precio del Parador</a> · '
             f'<a href="{h(vb.enlace_google_flights(cfg.origen, cfg.destino, f.ida, f.vuelta))}">ver vuelo</a>',
         ])
