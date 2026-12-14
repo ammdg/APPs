@@ -1,0 +1,82 @@
+"""Pruebas sin red: Google Flights se sustituye por un buscador falso."""
+
+from datetime import date, datetime, timedelta
+
+import escapada as e
+
+AHORA = datetime(2026, 12, 14, 6, 58, tzinfo=e.vb.ZONA)
+
+
+def cfg(**kw):
+    base = dict(origen="MAD", destino="GMZ", desde=date(2027, 1, 1), hasta=date(2027, 5, 31), mostrar=3,
+                pausa_segundos=0)
+    return e.Config(**{**base, **kw})
+
+
+def fin(ida, precio, salida="07:00"):
+    return e.FinDeSemana(ida, ida + timedelta(days=2), float(precio), salida, "16:50", "Binter Canarias",
+                         "MAD → LPA → GMZ")
+
+
+PRECIOS = {date(2027, 3, 5): 221, date(2027, 1, 15): 268, date(2027, 2, 12): 250, date(2027, 4, 9): 300}
+
+
+def falso(c, ida, vuelta):
+    assert ida.weekday() == 4 and vuelta == ida + timedelta(days=2)
+    return fin(ida, PRECIOS[ida]) if ida in PRECIOS else None
+
+
+def test_viernes_del_periodo():
+    v = cfg().viernes(date(2026, 12, 14))
+    assert v[0] == date(2027, 1, 1) and v[-1] == date(2027, 5, 28) and len(v) == 22
+    assert all(d.weekday() == 4 for d in v)
+    # El 4 de junio no cabe (su domingo es 6 de junio); los viernes pasados no se buscan.
+    assert cfg().viernes(date(2027, 3, 10))[0] == date(2027, 3, 12)
+
+
+def test_ordenados_por_precio_y_sin_vuelo():
+    encontrados, sin_vuelo, avisos = e.buscar(cfg(), date(2026, 12, 14), falso)
+    assert [f.ida for f in encontrados] == [date(2027, 3, 5), date(2027, 2, 12), date(2027, 1, 15), date(2027, 4, 9)]
+    assert len(sin_vuelo) == 18 and avisos == []
+
+
+def test_mensaje():
+    encontrados, sin_vuelo, avisos = e.buscar(cfg(), date(2026, 12, 14), falso)
+    texto = e.formatear_mensaje(cfg(), encontrados, sin_vuelo, avisos, AHORA)
+    assert texto.startswith("🏝️ <b>Escapada al Parador de La Gomera</b> · 2 pers. · 2 noches")
+    assert "vuelo encontrado para 4 de 22 fines de semana" in texto
+    assert "<b>1. vie 5 mar → dom 7 mar: 442 € vuelo (221 €/pers)</b>" in texto
+    assert "   ida 07:00 MAD → LPA → GMZ 16:50 · Binter Canarias" in texto
+    assert "checkin=2027-03-05&amp;checkout=2027-03-07&amp;group_adults=2" in texto
+    assert "Siguientes: 9 abr 600 €" in texto
+    assert "Sin vuelo con esos horarios: 1 ene, 8 ene" in texto
+
+
+def test_mensaje_cabe_en_telegram():
+    muchos = [fin(date(2027, 1, 1) + timedelta(weeks=i), 200 + i) for i in range(22)]
+    texto = e.formatear_mensaje(cfg(mostrar=22), muchos, [], [], AHORA)
+    assert len(texto) <= e.vb.LIMITE_TELEGRAM and texto.count('<a href="') % 2 == 0
+
+
+def test_interrumpe_si_google_bloquea():
+    llamadas = []
+
+    def roto(c, ida, vuelta):
+        llamadas.append(ida)
+        raise RuntimeError("429")
+
+    encontrados, sin_vuelo, avisos = e.buscar(cfg(), date(2026, 12, 14), roto)
+    assert len(llamadas) == e.MAX_ERRORES_SEGUIDOS and len(sin_vuelo) == 22 and "interrumpida" in avisos[0]
+
+
+def test_ejecutar_manda_mensaje(monkeypatch):
+    enviados = []
+    monkeypatch.setattr(e.vb, "notificar", enviados.append)
+    assert e.ejecutar(cfg(), falso, AHORA) == 0 and len(enviados) == 1
+    assert e.ejecutar(cfg(), lambda *a: None, AHORA) == 1  # ningún vuelo: el workflow sale en rojo
+
+
+def test_config_real():
+    c = e.Config.desde_archivo(e.AQUI / "config.json")
+    assert (c.origen, c.destino, c.personas, c.noches) == ("MAD", "GMZ", 2, 2)
+    assert (c.ida_hora_desde, c.ida_hora_hasta, c.vuelta_hora_desde, c.vuelta_hora_hasta) == (6, 12, 16, 22)
