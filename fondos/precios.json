@@ -564,6 +564,10 @@
     [
      "2026-12-13",
      44849.54
+    ],
+    [
+     "2026-12-14",
+     44852.8
     ]
    ],
    "nombre": "Groupama Trésorerie IC",
@@ -851,10 +855,14 @@
     [
      "2026-12-11",
      105.4117
+    ],
+    [
+     "2026-12-14",
+     105.5
     ]
    ],
    "nombre": "Vanguard Global Short-Term Bond Index Inv EUR Hedged Acc",
-   "fuente": "finect",
+   "fuente": "ft",
    "moneda": "EUR"
   },
   "LU1694789451": {
@@ -1720,10 +1728,14 @@
     [
      "2026-12-11",
      428.4151
+    ],
+    [
+     "2026-12-14",
+     427.69
     ]
    ],
    "nombre": "Vanguard Global Small-Cap Index Fund EUR Acc",
-   "fuente": "finect",
+   "fuente": "ft",
    "moneda": "EUR"
   },
   "IE000QAZP7L2": {
@@ -2293,5 +2305,5 @@
    "moneda": "EUR"
   }
  },
- "actualizado": "2026-12-14T20:51:34+00:00"
+ "actualizado": "2026-12-15T05:16:44+00:00"
 }
