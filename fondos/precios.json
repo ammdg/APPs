@@ -277,6 +277,10 @@
     [
      "2026-12-11",
      12.062
+    ],
+    [
+     "2026-12-14",
+     11.996
     ]
    ],
    "nombre": "iShares Developed World Index (IE) Acc EUR S",
@@ -858,11 +862,11 @@
     ],
     [
      "2026-12-14",
-     105.5
+     105.502
     ]
    ],
    "nombre": "Vanguard Global Short-Term Bond Index Inv EUR Hedged Acc",
-   "fuente": "ft",
+   "fuente": "finect",
    "moneda": "EUR"
   },
   "LU1694789451": {
@@ -1150,6 +1154,10 @@
     [
      "2026-12-11",
      133.75
+    ],
+    [
+     "2026-12-14",
+     133.82
     ]
    ],
    "nombre": "DNCA Invest Alpha Bonds A EUR",
@@ -1441,6 +1449,10 @@
     [
      "2026-12-11",
      176.1
+    ],
+    [
+     "2026-12-14",
+     176.19
     ]
    ],
    "nombre": "Cobas International Fund-P Acc EUR",
@@ -1731,11 +1743,11 @@
     ],
     [
      "2026-12-14",
-     427.69
+     427.6905
     ]
    ],
    "nombre": "Vanguard Global Small-Cap Index Fund EUR Acc",
-   "fuente": "ft",
+   "fuente": "finect",
    "moneda": "EUR"
   },
   "IE000QAZP7L2": {
@@ -2015,6 +2027,10 @@
     [
      "2026-12-11",
      12.629
+    ],
+    [
+     "2026-12-14",
+     12.754
     ]
    ],
    "nombre": "iShares Emerging Markets Index (IE) Acc EUR S",
@@ -2298,6 +2314,10 @@
     [
      "2026-12-11",
      366.9
+    ],
+    [
+     "2026-12-14",
+     361.35
     ]
    ],
    "nombre": "Robeco QI EM Active Equities D EUR",
@@ -2305,5 +2325,5 @@
    "moneda": "EUR"
   }
  },
- "actualizado": "2026-12-15T05:16:44+00:00"
+ "actualizado": "2026-12-15T19:20:13+00:00"
 }
