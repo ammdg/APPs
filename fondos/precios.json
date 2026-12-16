@@ -870,11 +870,11 @@
     ],
     [
      "2026-12-15",
-     105.57
+     105.5657
     ]
    ],
    "nombre": "Vanguard Global Short-Term Bond Index Inv EUR Hedged Acc",
-   "fuente": "ft",
+   "fuente": "finect",
    "moneda": "EUR"
   },
   "LU1694789451": {
@@ -1755,11 +1755,11 @@
     ],
     [
      "2026-12-15",
-     422.96
+     422.9562
     ]
    ],
    "nombre": "Vanguard Global Small-Cap Index Fund EUR Acc",
-   "fuente": "ft",
+   "fuente": "finect",
    "moneda": "EUR"
   },
   "IE000QAZP7L2": {
@@ -2330,6 +2330,10 @@
     [
      "2026-12-14",
      361.35
+    ],
+    [
+     "2026-12-15",
+     362.34
     ]
    ],
    "nombre": "Robeco QI EM Active Equities D EUR",
@@ -2337,5 +2341,5 @@
    "moneda": "EUR"
   }
  },
- "actualizado": "2026-12-16T01:14:57+00:00"
+ "actualizado": "2026-12-16T12:24:34+00:00"
 }
