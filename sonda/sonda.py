@@ -1,30 +1,37 @@
-"""Sonda temporal: ¿qué página devuelve ahora Google Flights? (solo diagnóstico)"""
+"""Sonda temporal: 30 consultas seguidas a Google Flights; de las que fallan, qué devuelve Google."""
 
 import re
+import time
 
-from fast_flights import FlightQuery, Passengers, create_query, fetch_flights_html
+from fast_flights import FlightQuery, Passengers, create_query
+from primp import Client
 
-for i, (o, d, ida, vuelta) in enumerate([("MAD", "LIS", "2027-03-20", "2027-03-29"), ("MAD", "GMZ", "2027-03-05", "2027-03-07"),
-                                         ("MAD", "OPO", "2027-08-28", "2027-09-04")]):
-    q = create_query(flights=[FlightQuery(date=ida, from_airport=o, to_airport=d, max_stops=0),
-                              FlightQuery(date=vuelta, from_airport=d, to_airport=o, max_stops=0)],
+URL = "https://www.google.com/travel/flights"
+cli = Client(impersonate="chrome_145", impersonate_os="macos", referer=True, cookie_store=True)
+destinos = ["LIS", "OPO", "MRS", "BGY", "PMO", "EDI", "GMZ", "FCO", "BER", "VIE"]
+ok = mal = 0
+for i in range(30):
+    d = destinos[i % len(destinos)]
+    ida, vuelta = ("2027-03-20", "2027-03-29") if i % 2 else ("2027-08-28", "2027-09-04")
+    q = create_query(flights=[FlightQuery(date=ida, from_airport="MAD", to_airport=d, max_stops=0),
+                              FlightQuery(date=vuelta, from_airport=d, to_airport="MAD", max_stops=0)],
                      trip="round-trip", passengers=Passengers(adults=1), language="es", currency="EUR")
-    print(f"\n===== {o}-{d} {ida}/{vuelta}")
     try:
-        t = fetch_flights_html(q)
+        r = cli.get(URL, params=q.params(), timeout=40)
     except Exception as e:  # noqa: BLE001
-        print("ERROR", type(e).__name__, e)
+        print(i, d, "EXCEPCIÓN", type(e).__name__, e)
+        mal += 1
         continue
+    t = r.text
+    bien = "ds:1" in t
+    ok += bien
+    mal += not bien
     tit = re.search(r"<title[^>]*>(.*?)</title>", t, re.S)
-    print("tamaño", len(t), "| título:", tit.group(1).strip()[:120] if tit else None)
-    print("bloques ds:", re.findall(r"class=\"ds:(\d+)\"", t), "| AF_initDataCallback:", t.count("AF_initDataCallback"))
-    for pat in ["consent", "unusual traffic", "tráfico inusual", "sorry", "captcha", "Antes de ir a Google",
-                "Before you continue", "enablejs", "noscript", "key: 'ds:", "data:", "errorHasStatus"]:
-        print(f"  '{pat}': {t.count(pat)}")
-    print("  inicio:", re.sub(r"\s+", " ", t[:400]))
-    m = re.search(r"AF_initDataCallback\(\{key: '([^']+)'", t)
-    print("  primer AF key:", m.group(1) if m else None)
-    if i == 0:
-        open("/tmp/pagina.html", "w").write(t)
-        claves = re.findall(r"AF_initDataCallback\(\{key: '([^']+)'[^)]{0,200}", t)
-        print("  todas las AF keys:", claves[:20])
+    print(i, d, ida, "estado", r.status_code, "| tamaño", len(t), "| ds:1", bien, "| url final", str(r.url)[:90],
+          "| título:", (tit.group(1).strip()[:80] if tit else None))
+    if not bien:
+        print("   CABECERAS:", {k: v for k, v in dict(r.headers).items() if k.lower() in
+                                ("content-type", "location", "retry-after", "server", "x-frame-options")})
+        print("   CONTENIDO:", re.sub(r"\s+", " ", t[:1500]))
+    time.sleep(2)
+print(f"\nRESUMEN: {ok} bien, {mal} mal")
