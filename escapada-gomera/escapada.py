@@ -102,7 +102,7 @@ def buscar_fin_de_semana(cfg: Config, ida: date, vuelta: date) -> FinDeSemana | 
     de salida y duración en la propia consulta. La duración de la ida se comprueba además aquí, con los
     tramos y las esperas (las horas son locales: Madrid y Canarias van con una hora de diferencia).
     """
-    from fast_flights import FlightQuery, FlightsNotFound, Passengers, create_query, fetch_flights_html
+    from fast_flights import FlightQuery, FlightsNotFound, Passengers, create_query
     from fast_flights.parser import parse
 
     consulta = create_query(
@@ -120,9 +120,7 @@ def buscar_fin_de_semana(cfg: Config, ida: date, vuelta: date) -> FinDeSemana | 
         currency="EUR",
         hide_separate_and_self_transfer=True,
     )
-    html = fetch_flights_html(consulta)
-    if "ds:1" not in html:
-        raise RuntimeError("Google Flights no devolvió resultados (¿bloqueo o cambio en la web?)")
+    html = vb.descargar_resultados(consulta)  # repite la consulta si Google devuelve la portada genérica
     try:
         itinerarios = parse(vb.juntar_mejores_opciones(html))
     except (FlightsNotFound, TypeError, IndexError):
