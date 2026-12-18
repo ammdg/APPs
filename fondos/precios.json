@@ -289,10 +289,14 @@
     [
      "2026-12-16",
      11.979
+    ],
+    [
+     "2026-12-17",
+     12.29
     ]
    ],
    "nombre": "iShares Developed World Index (IE) Acc EUR S",
-   "fuente": "finect",
+   "fuente": "ft",
    "moneda": "EUR"
   },
   "FR0000989626": {
@@ -1501,10 +1505,14 @@
     [
      "2026-12-16",
      173.64
+    ],
+    [
+     "2026-12-17",
+     174.71
     ]
    ],
    "nombre": "Cobas International Fund-P Acc EUR",
-   "fuente": "finect",
+   "fuente": "ft",
    "moneda": "EUR"
   },
   "IE00B42W4L06": {
@@ -2099,10 +2107,14 @@
     [
      "2026-12-16",
      12.626
+    ],
+    [
+     "2026-12-17",
+     12.81
     ]
    ],
    "nombre": "iShares Emerging Markets Index (IE) Acc EUR S",
-   "fuente": "finect",
+   "fuente": "ft",
    "moneda": "EUR"
   },
   "LU0329355670": {
@@ -2394,12 +2406,16 @@
     [
      "2026-12-16",
      368.77
+    ],
+    [
+     "2026-12-17",
+     371.9
     ]
    ],
    "nombre": "Robeco QI EM Active Equities D EUR",
-   "fuente": "finect",
+   "fuente": "ft",
    "moneda": "EUR"
   }
  },
- "actualizado": "2026-12-18T08:50:45+00:00"
+ "actualizado": "2026-12-18T15:46:08+00:00"
 }
