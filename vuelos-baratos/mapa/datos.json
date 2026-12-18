@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-16T16:49+01:00",
+ "actualizado": "2026-12-18T11:59+01:00",
  "viajes": [
   {
    "id": "marzo",
    "nombre": "Marzo 2027",
-   "actualizado": "2026-12-16T16:49+01:00",
+   "actualizado": "2026-12-18T11:59+01:00",
    "origen": {
     "codigo": "MAD",
     "lat": 40.4934,
@@ -21,253 +21,12 @@
     "2027-03-28",
     "2027-03-29"
    ],
-   "destinos": [
-    {
-     "codigo": "VCE",
-     "nombre": "Venecia",
-     "lat": 45.5053,
-     "lon": 12.3519,
-     "directo": {
-      "precio": 205.0,
-      "total": 820.0,
-      "ida": {
-       "fecha": "2027-03-20",
-       "salida": "19:35",
-       "llegada": "22:05",
-       "aerolinea": "Ryanair",
-       "escala": null,
-       "espera_min": null
-      },
-      "vuelta": {
-       "fecha": "2027-03-28",
-       "con_escala": false
-      },
-      "google_flights": "https://www.google.com/travel/flights?hl=es&curr=EUR&q=Flights%20from%20MAD%20to%20VCE%20on%202027-03-20%20through%202027-03-28"
-     },
-     "escala": null
-    },
-    {
-     "codigo": "NAP",
-     "nombre": "Nápoles",
-     "lat": 40.886,
-     "lon": 14.2908,
-     "directo": {
-      "precio": 240.0,
-      "total": 960.0,
-      "ida": {
-       "fecha": "2027-03-19",
-       "salida": "20:00",
-       "llegada": "22:35",
-       "aerolinea": "Wizz Air",
-       "escala": null,
-       "espera_min": null
-      },
-      "vuelta": {
-       "fecha": "2027-03-29",
-       "con_escala": false
-      },
-      "google_flights": "https://www.google.com/travel/flights?hl=es&curr=EUR&q=Flights%20from%20MAD%20to%20NAP%20on%202027-03-19%20through%202027-03-29"
-     },
-     "escala": null
-    },
-    {
-     "codigo": "HAM",
-     "nombre": "Hamburgo",
-     "lat": 53.6304,
-     "lon": 9.9882,
-     "directo": null,
-     "escala": {
-      "precio": 296.0,
-      "total": 1184.0,
-      "ida": {
-       "fecha": "2027-03-21",
-       "salida": "19:45",
-       "llegada": "22:40",
-       "aerolinea": "Iberia",
-       "escala": null,
-       "espera_min": null
-      },
-      "vuelta": {
-       "fecha": "2027-03-29",
-       "con_escala": true
-      },
-      "google_flights": "https://www.google.com/travel/flights?hl=es&curr=EUR&q=Flights%20from%20MAD%20to%20HAM%20on%202027-03-21%20through%202027-03-29"
-     }
-    },
-    {
-     "codigo": "LIN",
-     "nombre": "Milán Linate",
-     "lat": 45.4451,
-     "lon": 9.2767,
-     "directo": {
-      "precio": 297.0,
-      "total": 1188.0,
-      "ida": {
-       "fecha": "2027-03-20",
-       "salida": "20:50",
-       "llegada": "23:00",
-       "aerolinea": "Iberia",
-       "escala": null,
-       "espera_min": null
-      },
-      "vuelta": {
-       "fecha": "2027-03-28",
-       "con_escala": false
-      },
-      "google_flights": "https://www.google.com/travel/flights?hl=es&curr=EUR&q=Flights%20from%20MAD%20to%20LIN%20on%202027-03-20%20through%202027-03-28"
-     },
-     "escala": null
-    },
-    {
-     "codigo": "DUS",
-     "nombre": "Düsseldorf",
-     "lat": 51.2895,
-     "lon": 6.7668,
-     "directo": {
-      "precio": 325.0,
-      "total": 1300.0,
-      "ida": {
-       "fecha": "2027-03-21",
-       "salida": "06:55",
-       "llegada": "09:35",
-       "aerolinea": "Air Europa",
-       "escala": null,
-       "espera_min": null
-      },
-      "vuelta": {
-       "fecha": "2027-03-28",
-       "con_escala": false
-      },
-      "google_flights": "https://www.google.com/travel/flights?hl=es&curr=EUR&q=Flights%20from%20MAD%20to%20DUS%20on%202027-03-21%20through%202027-03-28"
-     },
-     "escala": null
-    },
-    {
-     "codigo": "RIX",
-     "nombre": "Riga",
-     "lat": 56.9208,
-     "lon": 23.9707,
-     "directo": null,
-     "escala": {
-      "precio": 399.0,
-      "total": 1596.0,
-      "ida": {
-       "fecha": "2027-03-19",
-       "salida": "18:35",
-       "llegada": "01:30",
-       "aerolinea": "LOT",
-       "escala": "WAW",
-       "espera_min": 60
-      },
-      "vuelta": {
-       "fecha": "2027-03-28",
-       "con_escala": false
-      },
-      "google_flights": "https://www.google.com/travel/flights?hl=es&curr=EUR&q=Flights%20from%20MAD%20to%20RIX%20on%202027-03-19%20through%202027-03-28"
-     }
-    },
-    {
-     "codigo": "ARN",
-     "nombre": "Estocolmo",
-     "lat": 59.6485,
-     "lon": 17.9288,
-     "directo": {
-      "precio": 435.0,
-      "total": 1740.0,
-      "ida": {
-       "fecha": "2027-03-19",
-       "salida": "10:05",
-       "llegada": "14:05",
-       "aerolinea": "Iberia",
-       "escala": null,
-       "espera_min": null
-      },
-      "vuelta": {
-       "fecha": "2027-03-28",
-       "con_escala": false
-      },
-      "google_flights": "https://www.google.com/travel/flights?hl=es&curr=EUR&q=Flights%20from%20MAD%20to%20ARN%20on%202027-03-19%20through%202027-03-28"
-     },
-     "escala": null
-    },
-    {
-     "codigo": "DSS",
-     "nombre": "Dakar",
-     "lat": 14.6709,
-     "lon": -17.0728,
-     "directo": {
-      "precio": 718.0,
-      "total": 2872.0,
-      "ida": {
-       "fecha": "2027-03-21",
-       "salida": "18:00",
-       "llegada": "21:50",
-       "aerolinea": "Iberia",
-       "escala": null,
-       "espera_min": null
-      },
-      "vuelta": {
-       "fecha": "2027-03-28",
-       "con_escala": false
-      },
-      "google_flights": "https://www.google.com/travel/flights?hl=es&curr=EUR&q=Flights%20from%20MAD%20to%20DSS%20on%202027-03-21%20through%202027-03-28"
-     },
-     "escala": null
-    },
-    {
-     "codigo": "MIA",
-     "nombre": "Miami",
-     "lat": 25.796,
-     "lon": -80.2898,
-     "directo": {
-      "precio": 881.0,
-      "total": 3524.0,
-      "ida": {
-       "fecha": "2027-03-21",
-       "salida": "15:25",
-       "llegada": "20:30",
-       "aerolinea": "Air Europa",
-       "escala": null,
-       "espera_min": null
-      },
-      "vuelta": {
-       "fecha": "2027-03-29",
-       "con_escala": false
-      },
-      "google_flights": "https://www.google.com/travel/flights?hl=es&curr=EUR&q=Flights%20from%20MAD%20to%20MIA%20on%202027-03-21%20through%202027-03-29"
-     },
-     "escala": null
-    },
-    {
-     "codigo": "JFK",
-     "nombre": "Nueva York",
-     "lat": 40.6394,
-     "lon": -73.7793,
-     "directo": null,
-     "escala": {
-      "precio": 882.0,
-      "total": 3528.0,
-      "ida": {
-       "fecha": "2027-03-20",
-       "salida": "10:10",
-       "llegada": "23:35",
-       "aerolinea": "Avianca",
-       "escala": "BOG",
-       "espera_min": 130
-      },
-      "vuelta": {
-       "fecha": "2027-03-28",
-       "con_escala": false
-      },
-      "google_flights": "https://www.google.com/travel/flights?hl=es&curr=EUR&q=Flights%20from%20MAD%20to%20JFK%20on%202027-03-20%20through%202027-03-28"
-     }
-    }
-   ]
+   "destinos": []
   },
   {
    "id": "verano",
    "nombre": "Agosto-septiembre 2027",
-   "actualizado": "2026-12-16T16:49+01:00",
+   "actualizado": "2026-12-18T11:59+01:00",
    "origen": {
     "codigo": "MAD",
     "lat": 40.4934,
@@ -285,43 +44,19 @@
    ],
    "destinos": [
     {
-     "codigo": "OPO",
-     "nombre": "Oporto",
-     "lat": 41.2481,
-     "lon": -8.6814,
-     "directo": {
-      "precio": 61.0,
-      "total": 244.0,
-      "ida": {
-       "fecha": "2027-08-29",
-       "salida": "07:20",
-       "llegada": "07:40",
-       "aerolinea": "Iberia",
-       "escala": null,
-       "espera_min": null
-      },
-      "vuelta": {
-       "fecha": "2027-09-04",
-       "con_escala": false
-      },
-      "google_flights": "https://www.google.com/travel/flights?hl=es&curr=EUR&q=Flights%20from%20MAD%20to%20OPO%20on%202027-08-29%20through%202027-09-04"
-     },
-     "escala": null
-    },
-    {
-     "codigo": "FAO",
-     "nombre": "Faro",
-     "lat": 37.0159,
-     "lon": -7.9709,
+     "codigo": "EZE",
+     "nombre": "Buenos Aires",
+     "lat": -34.8222,
+     "lon": -58.5358,
      "directo": null,
      "escala": {
-      "precio": 124.0,
-      "total": 496.0,
+      "precio": 1078.0,
+      "total": 4312.0,
       "ida": {
        "fecha": "2027-08-28",
-       "salida": "22:55",
-       "llegada": "23:25",
-       "aerolinea": "Ryanair",
+       "salida": "10:55",
+       "llegada": "19:00",
+       "aerolinea": "Aerolíneas Argentinas",
        "escala": null,
        "espera_min": null
       },
@@ -329,32 +64,8 @@
        "fecha": "2027-09-05",
        "con_escala": true
       },
-      "google_flights": "https://www.google.com/travel/flights?hl=es&curr=EUR&q=Flights%20from%20MAD%20to%20FAO%20on%202027-08-28%20through%202027-09-05"
+      "google_flights": "https://www.google.com/travel/flights?hl=es&curr=EUR&q=Flights%20from%20MAD%20to%20EZE%20on%202027-08-28%20through%202027-09-05"
      }
-    },
-    {
-     "codigo": "VCE",
-     "nombre": "Venecia",
-     "lat": 45.5053,
-     "lon": 12.3519,
-     "directo": {
-      "precio": 156.0,
-      "total": 624.0,
-      "ida": {
-       "fecha": "2027-08-28",
-       "salida": "11:25",
-       "llegada": "13:50",
-       "aerolinea": "Ryanair",
-       "escala": null,
-       "espera_min": null
-      },
-      "vuelta": {
-       "fecha": "2027-09-05",
-       "con_escala": false
-      },
-      "google_flights": "https://www.google.com/travel/flights?hl=es&curr=EUR&q=Flights%20from%20MAD%20to%20VCE%20on%202027-08-28%20through%202027-09-05"
-     },
-     "escala": null
     }
    ]
   }
