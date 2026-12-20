@@ -23,7 +23,6 @@ jobs:
           cache: pip
           cache-dependency-path: vuelos-baratos/requirements.txt
       - run: pip install -r requirements.txt
-      - run: pip uninstall -y fast-flights && pip install faster-flights==3.8.0
-      - run: python ../sonda/sonda.py
+      - run: python diagnostico.py $RUTAS
         env:
           RUTAS: ${{ inputs.rutas }}
