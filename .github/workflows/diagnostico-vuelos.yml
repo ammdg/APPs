@@ -23,7 +23,6 @@ jobs:
           cache: pip
           cache-dependency-path: vuelos-baratos/requirements.txt
       - run: pip install -r requirements.txt
-      - run: pip install flights playwright && python -m playwright install --with-deps chromium
-      - run: python ../sonda/sonda.py
+      - run: python diagnostico.py $RUTAS
         env:
           RUTAS: ${{ inputs.rutas }}
