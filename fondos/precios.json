@@ -603,7 +603,7 @@
     ]
    ],
    "nombre": "Groupama Trésorerie IC",
-   "fuente": "ft",
+   "fuente": "finect",
    "moneda": "EUR"
   },
   "IE00BH65QK91": {
@@ -2127,10 +2127,14 @@
     [
      "2026-12-17",
      12.814
+    ],
+    [
+     "2026-12-18",
+     12.9
     ]
    ],
    "nombre": "iShares Emerging Markets Index (IE) Acc EUR S",
-   "fuente": "finect",
+   "fuente": "ft",
    "moneda": "EUR"
   },
   "LU0329355670": {
@@ -2426,6 +2430,10 @@
     [
      "2026-12-17",
      371.9
+    ],
+    [
+     "2026-12-18",
+     379.04
     ]
    ],
    "nombre": "Robeco QI EM Active Equities D EUR",
@@ -2433,5 +2441,5 @@
    "moneda": "EUR"
   }
  },
- "actualizado": "2026-12-21T05:39:08+00:00"
+ "actualizado": "2026-12-21T13:34:27+00:00"
 }
