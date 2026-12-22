@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-18T11:59+01:00",
+ "actualizado": "2026-12-19T11:30+01:00",
  "viajes": [
   {
    "id": "marzo",
    "nombre": "Marzo 2027",
-   "actualizado": "2026-12-18T11:59+01:00",
+   "actualizado": "2026-12-19T11:30+01:00",
    "origen": {
     "codigo": "MAD",
     "lat": 40.4934,
@@ -21,12 +21,109 @@
     "2027-03-28",
     "2027-03-29"
    ],
-   "destinos": []
+   "destinos": [
+    {
+     "codigo": "LIS",
+     "nombre": "Lisboa",
+     "lat": 38.7813,
+     "lon": -9.1359,
+     "directo": {
+      "precio": 91.0,
+      "total": 364.0,
+      "ida": {
+       "fecha": "2027-03-20",
+       "salida": "21:10",
+       "llegada": "21:35",
+       "aerolinea": "Tap Air Portugal",
+       "escala": null,
+       "espera_min": null
+      },
+      "vuelta": {
+       "fecha": "2027-03-28",
+       "con_escala": false
+      },
+      "google_flights": "https://www.google.com/travel/flights?hl=es&curr=EUR&q=Flights%20from%20MAD%20to%20LIS%20on%202027-03-20%20through%202027-03-28"
+     },
+     "escala": null
+    },
+    {
+     "codigo": "BOD",
+     "nombre": "Burdeos",
+     "lat": 44.8287,
+     "lon": -0.7154,
+     "directo": {
+      "precio": 165.0,
+      "total": 660.0,
+      "ida": {
+       "fecha": "2027-03-19",
+       "salida": "12:50",
+       "llegada": "14:15",
+       "aerolinea": "Volotea",
+       "escala": null,
+       "espera_min": null
+      },
+      "vuelta": {
+       "fecha": "2027-03-29",
+       "con_escala": false
+      },
+      "google_flights": "https://www.google.com/travel/flights?hl=es&curr=EUR&q=Flights%20from%20MAD%20to%20BOD%20on%202027-03-19%20through%202027-03-29"
+     },
+     "escala": null
+    },
+    {
+     "codigo": "BLQ",
+     "nombre": "Bolonia",
+     "lat": 44.5354,
+     "lon": 11.2887,
+     "directo": {
+      "precio": 221.0,
+      "total": 884.0,
+      "ida": {
+       "fecha": "2027-03-20",
+       "salida": "12:45",
+       "llegada": "15:05",
+       "aerolinea": "Ryanair",
+       "escala": null,
+       "espera_min": null
+      },
+      "vuelta": {
+       "fecha": "2027-03-29",
+       "con_escala": false
+      },
+      "google_flights": "https://www.google.com/travel/flights?hl=es&curr=EUR&q=Flights%20from%20MAD%20to%20BLQ%20on%202027-03-20%20through%202027-03-29"
+     },
+     "escala": null
+    },
+    {
+     "codigo": "ORY",
+     "nombre": "París Orly",
+     "lat": 48.7295,
+     "lon": 2.359,
+     "directo": {
+      "precio": 306.0,
+      "total": 1224.0,
+      "ida": {
+       "fecha": "2027-03-19",
+       "salida": "16:30",
+       "llegada": "18:25",
+       "aerolinea": "Air Europa",
+       "escala": null,
+       "espera_min": null
+      },
+      "vuelta": {
+       "fecha": "2027-03-28",
+       "con_escala": false
+      },
+      "google_flights": "https://www.google.com/travel/flights?hl=es&curr=EUR&q=Flights%20from%20MAD%20to%20ORY%20on%202027-03-19%20through%202027-03-28"
+     },
+     "escala": null
+    }
+   ]
   },
   {
    "id": "verano",
    "nombre": "Agosto-septiembre 2027",
-   "actualizado": "2026-12-18T11:59+01:00",
+   "actualizado": "2026-12-19T11:30+01:00",
    "origen": {
     "codigo": "MAD",
     "lat": 40.4934,
@@ -44,19 +141,19 @@
    ],
    "destinos": [
     {
-     "codigo": "EZE",
-     "nombre": "Buenos Aires",
-     "lat": -34.8222,
-     "lon": -58.5358,
+     "codigo": "AMS",
+     "nombre": "Ámsterdam",
+     "lat": 52.3086,
+     "lon": 4.7639,
      "directo": null,
      "escala": {
-      "precio": 1078.0,
-      "total": 4312.0,
+      "precio": 180.0,
+      "total": 720.0,
       "ida": {
-       "fecha": "2027-08-28",
-       "salida": "10:55",
-       "llegada": "19:00",
-       "aerolinea": "Aerolíneas Argentinas",
+       "fecha": "2027-08-29",
+       "salida": "15:55",
+       "llegada": "18:35",
+       "aerolinea": "Iberia",
        "escala": null,
        "espera_min": null
       },
@@ -64,7 +161,7 @@
        "fecha": "2027-09-05",
        "con_escala": true
       },
-      "google_flights": "https://www.google.com/travel/flights?hl=es&curr=EUR&q=Flights%20from%20MAD%20to%20EZE%20on%202027-08-28%20through%202027-09-05"
+      "google_flights": "https://www.google.com/travel/flights?hl=es&curr=EUR&q=Flights%20from%20MAD%20to%20AMS%20on%202027-08-29%20through%202027-09-05"
      }
     }
    ]
