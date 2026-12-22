@@ -222,13 +222,36 @@ def juntar_mejores_opciones(html: str) -> str:
     return html[: m.start(2)] + js + html[m.end(2) :]
 
 
+INTENTOS_PAGINA = 4  # veces que se repite una consulta si Google devuelve la portada genérica
+PAUSA_PAGINA = 3.0  # segundos (aprox.) entre esos intentos
+
+
+def descargar_resultados(consulta: Any) -> str:
+    """Descarga la página de resultados de Google Flights, repitiendo si llega la portada genérica.
+
+    Google a veces responde a la misma consulta con la portada de "Google Vuelos" (sin resultados ni el
+    bloque de datos ds:1 que lee fast-flights) en vez de la página de resultados: en diciembre de 2026, en
+    torno a 1 de cada 5 consultas, al azar. No es un bloqueo: repetir la misma consulta suele funcionar.
+    """
+    from fast_flights import fetch_flights_html
+
+    for intento in range(1, INTENTOS_PAGINA + 1):
+        html = fetch_flights_html(consulta)
+        if "ds:1" in html:  # el bloque de datos que lee fast-flights
+            return html
+        if intento < INTENTOS_PAGINA:
+            time.sleep(PAUSA_PAGINA * random.uniform(0.7, 1.3))
+    raise RuntimeError(f"Google Flights no devolvió resultados tras {INTENTOS_PAGINA} intentos "
+                       "(¿bloqueo o cambio en la web?)")
+
+
 def _itinerarios(tramos: list[tuple[str, str, date]], escalas: bool, cfg: Config) -> list[Any]:
     """Consulta Google Flights (1 adulto, turista) y devuelve los itinerarios que lee fast-flights.
 
     Un tramo = solo ida; dos tramos = billete de ida y vuelta (los precios son del billete completo y los
     itinerarios, los de la ida). escalas=False pide solo directos; True, 1 escala corta como máximo.
     """
-    from fast_flights import FlightQuery, FlightsNotFound, Passengers, create_query, fetch_flights_html
+    from fast_flights import FlightQuery, FlightsNotFound, Passengers, create_query
     from fast_flights.parser import parse
 
     consulta = create_query(
@@ -252,9 +275,7 @@ def _itinerarios(tramos: list[tuple[str, str, date]], escalas: bool, cfg: Config
     # Los errores de red se propagan (cuentan como fallo de Google). En cambio, cuando un día no hay
     # vuelos que cumplan el filtro, Google devuelve la página sin lista y fast-flights 3.1.0 falla al
     # leerla con TypeError/IndexError: eso es "sin vuelos", no un error.
-    html = fetch_flights_html(consulta)
-    if "ds:1" not in html:  # el bloque de datos que lee fast-flights
-        raise RuntimeError("Google Flights no devolvió resultados (¿bloqueo o cambio en la web?)")
+    html = descargar_resultados(consulta)
     try:
         return list(parse(juntar_mejores_opciones(html)))
     except (FlightsNotFound, TypeError, IndexError):

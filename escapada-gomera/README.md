@@ -1,29 +1,48 @@
 # Escapada al Parador de La Gomera
 
-Cada mañana (06:52, hora de Madrid) busca en Google Flights, para cada fin de semana entre el 1 de enero
-y el 31 de mayo de 2027, el billete de ida y vuelta más barato **Madrid → La Gomera (GMZ)** saliendo el
-**viernes por la mañana** (6-12 h) y volviendo el **domingo por la tarde** (16-22 h), y manda por Telegram
-los fines de semana más baratos (mismos secretos que la app de vuelos baratos).
+Cada mañana busca, para cada fin de semana entre el 1 de enero y el 31 de mayo de 2027, el billete de
+ida y vuelta más barato **Madrid → La Gomera (GMZ)** para 2 personas, saliendo el **viernes por la
+mañana** (6-12 h) y volviendo el **domingo por la tarde** (16-22 h), como mucho con 1 escala y 7 h por
+trayecto, más el **precio del Parador** para esas 2 noches, y manda por Telegram los fines de semana más
+baratos (vuelo + hotel). Usa los mismos secretos que la app de vuelos baratos.
 
-- No hay vuelos directos: Binter vuela con escala en Gran Canaria o Tenerife Norte.
-- Precio = billete de ida y vuelta de 1 adulto × personas (2), sin equipaje facturado. Google solo da el
-  horario de la ida; el de la vuelta (dentro de 16-22 h) se elige al reservar.
-- **Precio del Parador**: no se puede consultar de forma automática (probado en diciembre de 2026: la web
-  de Paradores no responde desde GitHub; Google Hoteles y Trivago cargan los precios después; Booking
-  bloquea los robots; Kayak y Trip.com lo prohíben en sus condiciones o en su robots.txt). Cada fin de
-  semana lleva un enlace a Booking con esas fechas para verlo a mano.
-- Usa la lectura de Google Flights y el envío a Telegram de `../vuelos-baratos/vuelos_baratos.py`.
+## Cómo funciona (desde diciembre de 2026)
+
+1. Una **tarea programada de Claude** (06:41, hora de Madrid) sigue [`TAREA.md`](TAREA.md):
+   - busca los vuelos con el conector de **Kiwi.com**;
+   - busca el precio del Parador con el de **lastminute.com**;
+   - lanza el workflow `escapada-gomera.yml` con los resultados en el input `datos` (JSON).
+2. El workflow ejecuta `python escapada.py --datos …`. Vuelve a comprobar horarios, escalas y duración,
+   ordena por vuelo + hotel y manda el mensaje.
+
+Detalles:
+
+- No hay vuelos directos: Binter vuela con escala en Gran Canaria o Tenerife Norte. La duración de cada
+  trayecto es la que da Kiwi y ya incluye la hora de diferencia con Canarias.
+- Vuelo = total para 2 personas, sin equipaje facturado. Parador = precio orientativo de lastminute.com
+  (se confirma al reservar). Si lastminute no da precio, el fin de semana va detrás, con un enlace a Booking.
+- La búsqueda antigua en Google Flights (`python escapada.py` sin `--datos`) dejó de funcionar cuando
+  Google cambió su página en diciembre de 2026. Se queda por si fast-flights se arregla.
 
 ## Configuración: `config.json`
 
-`origen`, `destino` (códigos IATA), `desde`/`hasta` (periodo), `noches`, `personas`, horas de salida de
-la ida (`ida_hora_desde`/`ida_hora_hasta`) y de la vuelta (`vuelta_hora_desde`/`vuelta_hora_hasta`),
-`max_escalas`, `duracion_max_minutos` (duración máxima de cada trayecto con la escala incluida; 420 = 7 h), `mostrar` (cuántos fines de semana con detalle), `pausa_segundos` y `hotel` (nombre que se
-busca en Booking).
+| Campo | Qué es |
+|---|---|
+| `origen`, `destino` | Códigos IATA |
+| `desde`, `hasta` | Periodo de búsqueda |
+| `noches`, `personas` | Noches de estancia y número de viajeros |
+| `ida_hora_desde`, `ida_hora_hasta` | Franja de salida de la ida |
+| `vuelta_hora_desde`, `vuelta_hora_hasta` | Franja de salida de la vuelta |
+| `max_escalas` | Máximo de escalas por trayecto |
+| `duracion_max_minutos` | Duración máxima de cada trayecto; 420 = 7 h |
+| `mostrar` | Cuántos fines de semana salen con detalle |
+| `pausa_segundos` | Pausa entre búsquedas (solo la búsqueda antigua) |
+| `hotel` | Nombre del hotel para el enlace a Booking |
+
+Si cambias horarios o personas, cambia también los parámetros de `TAREA.md`.
 
 ## Ejecución
 
-- Automática: `.github/workflows/escapada-gomera.yml`, con intentos de reserva cada hora si GitHub se
-  salta el primero.
-- Manual: *Actions → Escapada La Gomera → Run workflow*.
-- Pruebas: `pip install pytest && python -m pytest -q`.
+- **Automática:** la tarea programada de Claude.
+- **Ver el mensaje sin enviarlo:** `python escapada.py --datos datos.json --no-enviar`.
+- **Pruebas:** `pip install pytest && python -m pytest -q`.

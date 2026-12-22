@@ -530,3 +530,16 @@ def test_partes_con_varios_viajes(tmp_path):
     por_viaje = vb.leer_partes(c, paths)
     assert [r.destino for r in por_viaje["verano"][0]] == ["BER", "LIS"] and por_viaje["verano"][1] == []
     assert {r.destino: r.mejor and r.mejor.precio for r in por_viaje["marzo"][0]} == {"BER": 99, "LIS": None}
+
+
+def test_repite_la_consulta_si_llega_la_portada_generica(monkeypatch):
+    # Google a veces devuelve la portada de "Google Vuelos" (sin ds:1) en vez de los resultados.
+    paginas = iter(["<title>Google Vuelos</title>", "<title>Google Vuelos</title>", '<script class="ds:1"></script>'])
+    pedidas = []
+    monkeypatch.setattr(fast_flights, "fetch_flights_html", lambda q: pedidas.append(q) or next(paginas))
+    assert "ds:1" in vb.descargar_resultados("consulta") and len(pedidas) == 3
+    pedidas.clear()
+    monkeypatch.setattr(fast_flights, "fetch_flights_html", lambda q: pedidas.append(q) or "<title>Google Vuelos</title>")
+    with pytest.raises(RuntimeError, match="tras 4 intentos"):
+        vb.descargar_resultados("consulta")
+    assert len(pedidas) == vb.INTENTOS_PAGINA
