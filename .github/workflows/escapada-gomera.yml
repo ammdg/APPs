@@ -1,54 +1,23 @@
 name: Escapada La Gomera
 
+# Lo lanza cada mañana una tarea programada de Claude, que busca los vuelos en Kiwi.com y el precio del
+# Parador en lastminute.com y los pasa en el input "datos" (JSON). Este workflow vuelve a comprobar los
+# filtros, ordena por vuelo + hotel y manda el mensaje de Telegram. Sin "datos" usa la búsqueda antigua
+# en Google Flights (rota desde diciembre de 2026).
 on:
-  schedule:
-    # Un intento cada hora a los :52 (GitHub a veces retrasa o se salta ejecuciones); el job "hora" solo
-    # busca a partir de las 06:50 de Madrid y si hoy aún no se ha mandado el mensaje.
-    - cron: "52 4,5,6,7,8 * * *"
   workflow_dispatch:
+    inputs:
+      datos:
+        description: "JSON con las búsquedas de Kiwi/lastminute (vacío = búsqueda antigua en Google Flights)"
+        required: false
+        default: ""
 
 concurrency:
   group: escapada-gomera
   cancel-in-progress: false
 
 jobs:
-  hora:
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read # para ver si hoy ya hubo una ejecución que mandó el mensaje
-    outputs:
-      toca: ${{ steps.decidir.outputs.toca }}
-    steps:
-      - id: decidir
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EVENTO: ${{ github.event_name }}
-        run: |
-          # Lanzado a mano: siempre.
-          if [ "$EVENTO" != "schedule" ]; then echo "toca=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          ahora=$(TZ=Europe/Madrid date +%H%M)
-          if [ "$ahora" -lt 0650 ]; then
-            echo "toca=false" >> "$GITHUB_OUTPUT"; echo "Son las $ahora en Madrid: aún es pronto."; exit 0
-          fi
-          # ¿Alguna ejecución de hoy (hora de Madrid) llegó a mandar el mensaje (job "buscar" correcto)?
-          desde=$(date -u -d "$(TZ=Europe/Madrid date +%Y-%m-%d) 00:00 $(TZ=Europe/Madrid date +%z)" +%Y-%m-%dT%H:%M:%SZ)
-          api="https://api.github.com/repos/${{ github.repository }}/actions"
-          ids=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" \
-            "$api/workflows/escapada-gomera.yml/runs?created=%3E%3D$desde&per_page=50" \
-            | jq -r --arg yo "${{ github.run_id }}" '.workflow_runs[] | select((.id|tostring) != $yo) | .id')
-          for id in $ids; do
-            if curl -fsS -H "Authorization: Bearer $GH_TOKEN" "$api/runs/$id/jobs" \
-                | jq -e '.jobs[] | select(.name == "buscar" and .conclusion == "success")' > /dev/null; then
-              echo "toca=false" >> "$GITHUB_OUTPUT"
-              echo "Hoy ya se mandó el mensaje (ejecución $id); este intento de reserva no hace nada."
-              exit 0
-            fi
-          done
-          echo "toca=true" >> "$GITHUB_OUTPUT"
-
   buscar:
-    needs: hora
-    if: needs.hora.outputs.toca == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -62,9 +31,16 @@ jobs:
           cache: pip
           cache-dependency-path: escapada-gomera/requirements.txt
       - run: pip install -r requirements.txt
-      - name: Buscar y mandar el mensaje
+      - name: Filtrar y mandar el mensaje
         env:
+          DATOS: ${{ inputs.datos }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-        run: python escapada.py
+        run: |
+          if [ -n "$DATOS" ]; then
+            printf '%s' "$DATOS" > "$RUNNER_TEMP/datos.json"
+            python escapada.py --datos "$RUNNER_TEMP/datos.json"
+          else
+            python escapada.py
+          fi

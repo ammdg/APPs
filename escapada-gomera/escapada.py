@@ -1,14 +1,18 @@
-"""Escapada al Parador de La Gomera: los fines de semana con el vuelo más barato, a Telegram.
+"""Escapada al Parador de La Gomera: los fines de semana con el vuelo + hotel más baratos, a Telegram.
 
-Para cada viernes entre `desde` y `hasta` busca en Google Flights el billete de ida y vuelta más barato
-Madrid → La Gomera (GMZ) saliendo el viernes por la mañana y volviendo el domingo por la tarde (horas de
-salida en config.json), y manda cada día los fines de semana más baratos. El precio del Parador no se
-puede consultar de forma automática (ni Paradores, ni Google Hoteles, ni Booking, Trip.com… lo permiten),
-así que cada fin de semana lleva un enlace para verlo con esas fechas.
+Para cada viernes entre `desde` y `hasta` se busca el billete de ida y vuelta más barato Madrid → La Gomera
+(GMZ) saliendo el viernes por la mañana y volviendo el domingo por la tarde (horas en config.json), y se
+mandan cada día los fines de semana más baratos.
+
+Desde diciembre de 2026 las búsquedas las hace una tarea programada de Claude con los conectores de
+Kiwi.com (vuelos) y lastminute.com (precio del Parador) y se pasan aquí en un JSON (`--datos`); este
+programa vuelve a comprobar los filtros (horas, escalas, 7 h por trayecto), ordena y manda el mensaje.
+La búsqueda antigua en Google Flights (sin `--datos`) dejó de funcionar cuando Google cambió su página.
 
 Uso:
-    python escapada.py                  # busca y manda el mensaje
-    python escapada.py --probar-aviso   # envía una notificación de prueba
+    python escapada.py --datos datos.json   # filtra los datos de Kiwi/lastminute y manda el mensaje
+    python escapada.py                      # búsqueda antigua en Google Flights
+    python escapada.py --probar-aviso       # envía una notificación de prueba
 """
 
 from __future__ import annotations
@@ -19,7 +23,7 @@ import random
 import sys
 import time
 import urllib.parse
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Callable
@@ -77,6 +81,15 @@ class FinDeSemana:
     aerolinea: str
     ruta: str  # p. ej. "MAD → LPA → GMZ"
     duracion_min: int = 0  # duración de la ida, escala incluida
+    vuelta_salida: str = ""  # horario de la vuelta (solo con los datos de Kiwi)
+    vuelta_llegada: str = ""
+    vuelta_ruta: str = ""
+    vuelta_duracion_min: int = 0
+    enlace: str = ""  # enlace para reservar ese vuelo (Kiwi)
+    hotel: float | None = None  # precio del hotel por las noches y personas (lastminute), si se conoce
+
+    def total(self, personas: int) -> float:
+        return self.precio * personas + (self.hotel or 0)
 
 
 Buscador = Callable[[Config, date, date], "FinDeSemana | None"]
@@ -190,6 +203,81 @@ def buscar(cfg: Config, hoy: date, buscador: Buscador = buscar_fin_de_semana,
     return sorted(encontrados, key=lambda f: f.precio), sorted(sin_vuelo), sorted(fallidos), avisos
 
 
+# --------------------------------------------------------------------------- datos de Kiwi / lastminute
+
+
+def _tramo(t: dict) -> tuple[datetime, datetime, int, list[str], str]:
+    """Un trayecto de los datos: salida y llegada (horas locales), duración real en minutos, ruta y aerolíneas."""
+    sale, llega = datetime.fromisoformat(t["sale"]), datetime.fromisoformat(t["llega"])
+    return sale, llega, int(t["segundos"]) // 60, [str(x) for x in t["ruta"]], ", ".join(t.get("cias") or []) or "?"
+
+
+def opcion_valida(cfg: Config, viernes: date, o: dict) -> FinDeSemana | None:
+    """Convierte una opción de Kiwi en FinDeSemana si cumple todos los filtros; si no, None.
+
+    La duración es la que da Kiwi (`segundos`), que ya tiene en cuenta la hora de diferencia con Canarias.
+    """
+    try:
+        ida_s, ida_l, ida_min, ida_ruta, cias = _tramo(o["ida"])
+        vue_s, vue_l, vue_min, vue_ruta, cias_v = _tramo(o["vuelta"])
+        precio = float(o["precio"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    domingo = viernes + timedelta(days=cfg.noches)
+    if (ida_s.date() != viernes or vue_s.date() != domingo or precio <= 0
+            or not cfg.ida_hora_desde <= ida_s.hour <= cfg.ida_hora_hasta
+            or not cfg.vuelta_hora_desde <= vue_s.hour <= cfg.vuelta_hora_hasta
+            or max(ida_min, vue_min) > cfg.duracion_max_minutos
+            or len(ida_ruta) - 2 > cfg.max_escalas or len(vue_ruta) - 2 > cfg.max_escalas
+            or ida_ruta[-1] != cfg.destino or vue_ruta[-1] != cfg.origen):
+        return None
+    if cias_v != cias:
+        cias = ", ".join(dict.fromkeys((cias + ", " + cias_v).split(", ")))
+    return FinDeSemana(
+        ida=viernes, vuelta=domingo, precio=precio / cfg.personas,
+        salida=f"{ida_s:%H:%M}", llegada=f"{ida_l:%H:%M}", aerolinea=cias, ruta=" → ".join(ida_ruta),
+        duracion_min=ida_min, vuelta_salida=f"{vue_s:%H:%M}", vuelta_llegada=f"{vue_l:%H:%M}",
+        vuelta_ruta=" → ".join(vue_ruta), vuelta_duracion_min=vue_min, enlace=str(o.get("url") or ""))
+
+
+def leer_datos(cfg: Config, datos: dict, hoy: date) -> tuple[list[FinDeSemana], list[date], list[date], list[str]]:
+    """Lo mismo que `buscar`, pero a partir del JSON de la tarea programada de Claude.
+
+    Formato: {"fines": [{"viernes": "2027-03-05", "error": null, "hotel": 346.8,
+               "opciones": [{"precio": 320, "url": "https://kiwi.com/u/…",
+                             "ida": {"sale": "2027-03-05T11:35:00", "llega": "…", "segundos": 18900,
+                                     "ruta": ["MAD", "LPA", "GMZ"], "cias": ["Binter Canarias"]},
+                             "vuelta": {…}}]}],
+              "avisos": ["…"]}
+    `precio` es el total del billete para todas las personas; `hotel`, el precio del hotel por todas las
+    noches (null si no se encontró). Un viernes del periodo que no viene en los datos cuenta como no consultado.
+    """
+    por_viernes: dict[date, dict] = {}
+    for f in datos.get("fines") or []:
+        try:
+            por_viernes[date.fromisoformat(f["viernes"])] = f
+        except (KeyError, TypeError, ValueError):
+            continue
+    encontrados, sin_vuelo, fallidos = [], [], []
+    avisos = [str(a) for a in datos.get("avisos") or []]
+    for v in cfg.viernes(hoy):
+        f = por_viernes.get(v)
+        if f is None or f.get("error"):
+            fallidos.append(v)
+            continue
+        validas = [x for x in (opcion_valida(cfg, v, o) for o in f.get("opciones") or []) if x]
+        if not validas:
+            sin_vuelo.append(v)
+            continue
+        mejor = min(validas, key=lambda x: x.precio)
+        hotel = f.get("hotel")
+        encontrados.append(replace(mejor, hotel=float(hotel)) if isinstance(hotel, (int, float)) and hotel > 0
+                           else mejor)
+    # Primero los que tienen precio de hotel (se comparan por vuelo + hotel), luego el resto por vuelo.
+    encontrados.sort(key=lambda x: (x.hotel is None, x.total(cfg.personas)))
+    return encontrados, sorted(sin_vuelo), sorted(fallidos), avisos
+
+
 # --------------------------------------------------------------------------- mensaje
 
 
@@ -208,9 +296,14 @@ def _euros(x: float) -> str:
     return f"{x:,.0f} €".replace(",", ".")
 
 
+def _hm(minutos: int) -> str:
+    return f"{minutos // 60}h{minutos % 60:02d}"
+
+
 def formatear_mensaje(cfg: Config, encontrados: list[FinDeSemana], sin_vuelo: list[date], fallidos: list[date],
-                      avisos: list[str], ahora: datetime) -> str:
+                      avisos: list[str], ahora: datetime, fuente: str = "google") -> str:
     h = vb._html
+    kiwi = fuente == "kiwi"
     total = len(encontrados) + len(sin_vuelo) + len(fallidos)
     lineas = [
         f"🏝️ <b>Escapada al {h(cfg.hotel)}</b> · {cfg.personas} pers. · {cfg.noches} noches",
@@ -219,37 +312,52 @@ def formatear_mensaje(cfg: Config, encontrados: list[FinDeSemana], sin_vuelo: li
         f"{_dia(cfg.desde)} - {_dia(cfg.hasta)} {cfg.hasta:%Y}",
         f"🕐 {ahora:%d/%m %H:%M} · vuelo encontrado para {len(encontrados)} de {total} fines de semana",
         "",
-        f"✈️ Los {min(cfg.mostrar, len(encontrados))} fines de semana con el vuelo más barato:" if encontrados
+        (f"✈️🏨 Los {min(cfg.mostrar, len(encontrados))} fines de semana más baratos:" if kiwi else
+         f"✈️ Los {min(cfg.mostrar, len(encontrados))} fines de semana con el vuelo más barato:") if encontrados
         else "Ningún fin de semana con vuelo hoy.",
     ]
     bloques = []
     for i, f in enumerate(encontrados[: cfg.mostrar], 1):
         total_vuelo = f.precio * cfg.personas
-        texto = (f"{i}. {_dia(f.ida)} → {_dia(f.vuelta)}: {_euros(total_vuelo)} vuelo ({_euros(f.precio)}/pers)")
-        bloques.append([
-            f"<b>{h(texto)}</b>" if i <= 3 else h(texto),
-            h(f"   ida {f.salida} {f.ruta} {f.llegada} ({f.duracion_min // 60}h{f.duracion_min % 60:02d}) · "
-              f"{f.aerolinea}"),
-            f'   🏨 <a href="{h(enlace_hotel(cfg, f.ida, f.vuelta))}">precio del Parador</a> · '
-            f'<a href="{h(vb.enlace_google_flights(cfg.origen, cfg.destino, f.ida, f.vuelta))}">ver vuelo</a>',
-        ])
+        if f.hotel is not None:
+            texto = (f"{i}. {_dia(f.ida)} → {_dia(f.vuelta)}: {_euros(f.total(cfg.personas))} "
+                     f"(vuelo {_euros(total_vuelo)} + Parador {_euros(f.hotel)})")
+        else:
+            texto = f"{i}. {_dia(f.ida)} → {_dia(f.vuelta)}: {_euros(total_vuelo)} vuelo ({_euros(f.precio)}/pers)"
+            if kiwi:
+                texto += " · Parador sin precio"
+        bloque = [f"<b>{h(texto)}</b>" if i <= 3 else h(texto),
+                  h(f"   ida {f.salida} {f.ruta} {f.llegada} ({_hm(f.duracion_min)}) · {f.aerolinea}")]
+        if f.vuelta_salida:
+            bloque.append(h(f"   vuelta {f.vuelta_salida} {f.vuelta_ruta} {f.vuelta_llegada} "
+                            f"({_hm(f.vuelta_duracion_min)})"))
+        vuelo = f.enlace or vb.enlace_google_flights(cfg.origen, cfg.destino, f.ida, f.vuelta)
+        bloque.append(f'   🏨 <a href="{h(enlace_hotel(cfg, f.ida, f.vuelta))}">'
+                      f'{"Parador en Booking" if kiwi else "precio del Parador"}</a> · '
+                      f'<a href="{h(vuelo)}">{"reservar vuelo" if f.enlace else "ver vuelo"}</a>')
+        bloques.append(bloque)
     resto = encontrados[cfg.mostrar:]
     pie = []
     if resto:
         pie += ["", h("Siguientes: " + ", ".join(f"{f.ida.day} {vb.MESES[f.ida.month - 1]} "
-                                                 f"{_euros(f.precio * cfg.personas)}" for f in resto))]
+                                                 f"{_euros(f.total(cfg.personas))}" for f in resto))]
     if sin_vuelo:
-        pie += ["", h("Sin vuelos en Google con esos horarios (tras dos intentos; a veces Google no los da "
-                      "aunque existan): " + ", ".join(f"{v.day} {vb.MESES[v.month - 1]}"
-                                                                  for v in sin_vuelo))]
+        pie += ["", h(("Sin vuelos en Kiwi que cumplan horarios, escalas y 7 h por trayecto: " if kiwi else
+                       "Sin vuelos en Google con esos horarios (tras dos intentos; a veces Google no los da "
+                       "aunque existan): ") + ", ".join(f"{v.day} {vb.MESES[v.month - 1]}" for v in sin_vuelo))]
     if fallidos:
-        pie += ["", h("⚠️ No se pudo consultar (Google no respondió): " + ", ".join(
-            f"{v.day} {vb.MESES[v.month - 1]}" for v in fallidos))]
+        pie += ["", h(("⚠️ No se pudo consultar: " if kiwi else "⚠️ No se pudo consultar (Google no respondió): ")
+                      + ", ".join(f"{v.day} {vb.MESES[v.month - 1]}" for v in fallidos))]
     for a in avisos:
         pie += ["", f"⚠️ {h(a)}"]
-    pie += ["", h(f"Vuelo = billete de ida y vuelta más barato de Google Flights (1 adulto × {cfg.personas}), "
-                  "sin equipaje facturado; de la vuelta se elige el horario al reservar. El precio del Parador "
-                  "no se puede consultar automáticamente: el enlace abre Booking con esas fechas.")]
+    if kiwi:
+        pie += ["", h(f"Vuelo = billete de ida y vuelta más barato en Kiwi.com para {cfg.personas} personas, sin "
+                      "equipaje facturado. Parador = precio orientativo de lastminute.com para esas noches "
+                      "(se confirma al reservar). Ordenado por vuelo + hotel.")]
+    else:
+        pie += ["", h(f"Vuelo = billete de ida y vuelta más barato de Google Flights (1 adulto × {cfg.personas}), "
+                      "sin equipaje facturado; de la vuelta se elige el horario al reservar. El precio del Parador "
+                      "no se puede consultar automáticamente: el enlace abre Booking con esas fechas.")]
     # Se quitan fines de semana del final si el mensaje no cabe en Telegram (nunca se corta un enlace a medias).
     while bloques and len("\n".join(lineas + [l for b in bloques for l in b] + pie)) > vb.LIMITE_TELEGRAM:
         bloques.pop()
@@ -266,14 +374,33 @@ def ejecutar(cfg: Config, buscador: Buscador = buscar_fin_de_semana, ahora: date
     return 0 if encontrados else 1
 
 
+def ejecutar_con_datos(cfg: Config, datos: dict, ahora: datetime | None = None, enviar: bool = True) -> int:
+    ahora = ahora or datetime.now(vb.ZONA)
+    encontrados, sin_vuelo, fallidos, avisos = leer_datos(cfg, datos, ahora.date())
+    texto = formatear_mensaje(cfg, encontrados, sin_vuelo, fallidos, avisos, ahora, fuente="kiwi")
+    print(texto)
+    if enviar:
+        vb.notificar(texto)
+    return 0 if encontrados else 1
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--config", type=Path, default=AQUI / "config.json")
+    p.add_argument("--datos", type=Path, help="JSON con las búsquedas de Kiwi/lastminute")
+    p.add_argument("--no-enviar", action="store_true", help="con --datos: solo muestra el mensaje")
+    p.add_argument("--viernes", action="store_true", help="lista los viernes que quedan por buscar")
     p.add_argument("--probar-aviso", action="store_true")
     a = p.parse_args()
+    if a.viernes:
+        print("\n".join(v.isoformat() for v in Config.desde_archivo(a.config).viernes(datetime.now(vb.ZONA).date())))
+        return 0
     if a.probar_aviso:
         return 0 if vb.notificar("✅ Prueba de la escapada a La Gomera") else 1
-    return ejecutar(Config.desde_archivo(a.config))
+    cfg = Config.desde_archivo(a.config)
+    if a.datos:
+        return ejecutar_con_datos(cfg, json.loads(a.datos.read_text(encoding="utf-8")), enviar=not a.no_enviar)
+    return ejecutar(cfg)
 
 
 if __name__ == "__main__":
