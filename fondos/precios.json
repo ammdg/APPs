@@ -301,10 +301,14 @@
     [
      "2026-12-21",
      12.531
+    ],
+    [
+     "2026-12-22",
+     12.51
     ]
    ],
    "nombre": "iShares Developed World Index (IE) Acc EUR S",
-   "fuente": "finect",
+   "fuente": "ft",
    "moneda": "EUR"
   },
   "FR0000989626": {
@@ -1246,10 +1250,14 @@
     [
      "2026-12-21",
      134.25
+    ],
+    [
+     "2026-12-22",
+     134.23
     ]
    ],
    "nombre": "DNCA Invest Alpha Bonds A EUR",
-   "fuente": "finect",
+   "fuente": "ft",
    "moneda": "EUR"
   },
   "LU1598719752": {
@@ -1561,10 +1569,14 @@
     [
      "2026-12-21",
      178.37
+    ],
+    [
+     "2026-12-22",
+     180.29
     ]
    ],
    "nombre": "Cobas International Fund-P Acc EUR",
-   "fuente": "finect",
+   "fuente": "ft",
    "moneda": "EUR"
   },
   "IE00B42W4L06": {
@@ -2183,10 +2195,14 @@
     [
      "2026-12-21",
      13.098
+    ],
+    [
+     "2026-12-22",
+     12.9
     ]
    ],
    "nombre": "iShares Emerging Markets Index (IE) Acc EUR S",
-   "fuente": "finect",
+   "fuente": "ft",
    "moneda": "EUR"
   },
   "LU0329355670": {
@@ -2490,12 +2506,16 @@
     [
      "2026-12-21",
      375.36
+    ],
+    [
+     "2026-12-22",
+     373.67
     ]
    ],
    "nombre": "Robeco QI EM Active Equities D EUR",
-   "fuente": "finect",
+   "fuente": "ft",
    "moneda": "EUR"
   }
  },
- "actualizado": "2026-12-23T10:56:50+00:00"
+ "actualizado": "2026-12-23T15:50:35+00:00"
 }
