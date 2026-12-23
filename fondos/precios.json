@@ -620,6 +620,10 @@
     [
      "2026-12-22",
      44879.01
+    ],
+    [
+     "2026-12-23",
+     44882.42
     ]
    ],
    "nombre": "Groupama Trésorerie IC",
@@ -1576,7 +1580,7 @@
     ]
    ],
    "nombre": "Cobas International Fund-P Acc EUR",
-   "fuente": "ft",
+   "fuente": "finect",
    "moneda": "EUR"
   },
   "IE00B42W4L06": {
@@ -2517,5 +2521,5 @@
    "moneda": "EUR"
   }
  },
- "actualizado": "2026-12-23T17:54:21+00:00"
+ "actualizado": "2026-12-23T22:56:07+00:00"
 }
