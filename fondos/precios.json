@@ -305,6 +305,10 @@
     [
      "2026-12-22",
      12.512
+    ],
+    [
+     "2026-12-23",
+     12.641
     ]
    ],
    "nombre": "iShares Developed World Index (IE) Acc EUR S",
@@ -1262,6 +1266,10 @@
     [
      "2026-12-22",
      134.23
+    ],
+    [
+     "2026-12-23",
+     134.33
     ]
    ],
    "nombre": "DNCA Invest Alpha Bonds A EUR",
@@ -2211,6 +2219,10 @@
     [
      "2026-12-22",
      12.897
+    ],
+    [
+     "2026-12-23",
+     12.873
     ]
    ],
    "nombre": "iShares Emerging Markets Index (IE) Acc EUR S",
@@ -2522,6 +2534,10 @@
     [
      "2026-12-22",
      373.67
+    ],
+    [
+     "2026-12-23",
+     377.09
     ]
    ],
    "nombre": "Robeco QI EM Active Equities D EUR",
@@ -2529,5 +2545,5 @@
    "moneda": "EUR"
   }
  },
- "actualizado": "2026-12-24T10:24:05+00:00"
+ "actualizado": "2026-12-24T17:28:24+00:00"
 }
