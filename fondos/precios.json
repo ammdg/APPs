@@ -1908,10 +1908,14 @@
     [
      "2026-12-23",
      440.5279
+    ],
+    [
+     "2026-12-24",
+     442.07
     ]
    ],
    "nombre": "Vanguard Global Small-Cap Index Fund EUR Acc",
-   "fuente": "finect",
+   "fuente": "ft",
    "moneda": "EUR"
   },
   "IE000QAZP7L2": {
@@ -2545,5 +2549,5 @@
    "moneda": "EUR"
   }
  },
- "actualizado": "2026-12-24T17:28:24+00:00"
+ "actualizado": "2026-12-25T02:35:04+00:00"
 }
