@@ -30,8 +30,8 @@ li label{display:flex;align-items:center;gap:12px;min-height:50px;padding:8px 0;
 li input{width:26px;height:26px;flex:none;margin:0;accent-color:light-dark(#18211c,#ffe08a)}
 li span{flex:1;overflow-wrap:anywhere}
 li small{flex:none;max-width:48%;font-weight:400;font-size:14px;overflow-wrap:anywhere;text-align:right}
-button,input:not([type=checkbox]){font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--sub);padding:8px 12px;background:var(--bg);color:var(--ink)}
-input:not([type=checkbox]){width:100%}
+button,select,input:not([type=checkbox]){font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--sub);padding:8px 12px;background:var(--bg);color:var(--ink)}
+select,input:not([type=checkbox]){width:100%}
 button{cursor:pointer}
 button.p{background:var(--btn);color:var(--bg);border-color:var(--btn)}
 button:disabled{opacity:.4;cursor:default}
@@ -62,6 +62,7 @@ label.c{display:block;margin:14px 0;font-size:15px}
     <div class="aviso" id="demo" hidden>Test mode: anything you do here stays on this device only. If someone shared the list with you, open the full link they sent.</div>
     <h2>Not needed</h2>
     <p class="nota">Tick what we need and it moves to the top. Untick it once bought.</p>
+    <label class="c" id="lQuien" hidden>Who are you?<select id="quien"></select></label>
     <input id="buscar" type="search" placeholder="Search items" aria-label="Search items">
     <div id="resto"></div>
     <div class="fila">
@@ -103,16 +104,18 @@ label.c{display:block;margin:14px 0;font-size:15px}
   </div>
 </main>
 
-<dialog id="dNombre"><form method="dialog"><h2>What is your name?</h2><p class="nota">It is shown next to anything you tick.</p><input id="iNombre" maxlength="30" required aria-label="Your name"><div class="fila"><button class="p">Save</button></div></form></dialog>
+<dialog id="dNombre"><form method="dialog"><h2>What is your name?</h2><p class="nota">It is shown next to anything you tick.</p><input id="iNombre" maxlength="30" aria-label="Your name"><select id="sNombre" aria-label="Your name"></select><div class="fila"><button class="p" value="ok">Save</button></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
 
 <script>
 'use strict';
 {
 // Productos: repositorio público, solo los cambia la clave de editor.
+// Usuarios (nombres del desplegable): repositorio privado, para que no sean públicos.
 // Marcas (qué falta, quién y cuándo): repositorio privado, las cambia la clave del enlace.
 const PROD = { repo: 'ammdg/APPs', ruta: 'lista-compra/productos.json' };
 const MARC = { repo: 'ammdg/lista-compra-datos', ruta: 'marcas.json' };
+const USUA = { repo: MARC.repo, ruta: 'usuarios.json' };
 const CADA = 15000, CADA_PROD = 60000;
 
 const $ = id => document.getElementById(id);
@@ -129,6 +132,7 @@ let comun = ls.get('comun'), editor = ls.get('editor');
 const enlaceRoto = !!trozo && !esClave(delEnlace);
 let demo = !comun;
 let nombre = ls.get('nombre') || '';
+let usuarios = demo ? [] : ls.get('usuarios') || [];
 let productos = [], shaProd = null, ultimaProd = 0;
 // En modo compartido se arranca con la última copia para poder ver la lista sin conexión.
 let base = ls.get(demo ? 'demoMarcas' : 'copiaMarcas') || {};
@@ -184,7 +188,8 @@ async function cargarProductos() {
     const d = ls.get('demoProductos') || await fetch('productos.json', { cache: 'no-store' }).then(r => r.json());
     productos = limpiarProductos(d);
   } else {
-    const r = await leer(PROD, comun);
+    const [r, u] = await Promise.all([leer(PROD, comun), leer(USUA, comun)]);
+    usuarios = (Array.isArray(u.datos?.usuarios) ? u.datos.usuarios : []).map(String); ls.set('usuarios', usuarios);
     productos = limpiarProductos(r.datos); shaProd = r.sha;
     ls.set('copiaProductos', { productos });
   }
@@ -235,7 +240,8 @@ function cambiar(id, marca) {
   pintar();
 }
 async function alternar(p, falta) {
-  if (falta && !nombre) await pedirNombre();
+  if (falta && !conNombre()) await pedirNombre();
+  if (falta && !conNombre()) return pintar();
   const antes = marcas()[p.id] || null;
   cambiar(p.id, falta ? { quien: nombre, cuando: new Date().toISOString() } : null);
   $('toast').firstElementChild.textContent = p.nombre + (falta ? ': needed' : ': no longer needed');
@@ -262,6 +268,17 @@ function fila(p, m) {
   return el('li', {}, l);
 }
 const normal = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const conNombre = () => !!nombre && (!usuarios.length || usuarios.includes(nombre));
+// Solo se tocan las opciones si cambian, para no cerrar el desplegable al refrescar.
+function opciones(s) {
+  if (s.dataset.de !== JSON.stringify(usuarios)) {
+    s.dataset.de = JSON.stringify(usuarios);
+    s.replaceChildren(el('option', { value: '', textContent: 'Choose your name', disabled: true }), ...usuarios.map(u => el('option', { value: u, textContent: u })));
+    s.value = '';
+  }
+  const v = conNombre() ? nombre : '';
+  if (s.value !== v) s.value = v;
+}
 const categorias = lista => [...new Set(lista.map(p => p.categoria))];
 
 function pintar() {
@@ -278,6 +295,8 @@ function pintar() {
     [el('h3', { textContent: c }), el('ul', {}, ...resto.filter(p => p.categoria === c).map(p => fila(p)))]));
   if (!resto.length) $('resto').append(el('p', { className: 'nota', textContent: q ? 'No unticked item matches.' : productos.length ? 'Everything is ticked.' : 'There are no items yet.' }));
   if (foco?.startsWith('p-')) $(foco)?.focus({ preventScroll: true });
+  $('lQuien').hidden = !usuarios.length; opciones($('quien'));
+  $('bNombre').hidden = !!usuarios.length;
   $('bNombre').textContent = nombre ? `You are ${nombre} (change)` : 'Set my name';
   $('demo').hidden = !demo;
   $('bEditar').hidden = !(demo || editor);
@@ -285,14 +304,20 @@ function pintar() {
 }
 function ver(id) { for (const x of ['lista', 'editor', 'config']) $(x).hidden = x !== id; scrollTo(0, 0); }
 
+function ponerNombre(n) { nombre = n.trim() || nombre; ls.set('nombre', nombre); pintar(); }
 function pedirNombre() {
   return new Promise(ok => {
-    $('iNombre').value = nombre;
-    $('dNombre').onclose = () => { nombre = $('iNombre').value.trim() || nombre; ls.set('nombre', nombre); pintar(); ok(); };
+    const lista = !!usuarios.length, campo = lista ? $('sNombre') : $('iNombre');
+    $('iNombre').hidden = lista; $('sNombre').hidden = !lista;
+    $('iNombre').required = !lista; $('sNombre').required = lista;
+    if (lista) opciones(campo); else campo.value = nombre;
+    $('dNombre').returnValue = '';
+    $('dNombre').onclose = () => { if ($('dNombre').returnValue === 'ok') ponerNombre(campo.value); ok(); };
     $('dNombre').showModal();
   });
 }
 $('bNombre').onclick = pedirNombre;
+$('quien').onchange = e => ponerNombre(e.target.value);
 $('buscar').oninput = pintar;
 
 // ---------- Editor ----------
@@ -433,8 +458,8 @@ setInterval(() => { if (!document.hidden) sincronizar(); }, CADA);
     pintar();
   } else {
     productos = limpiarProductos(ls.get('copiaProductos')); pintar();
-    if (!nombre) pedirNombre();
-    sincronizar();
+    await sincronizar();
+    if (!conNombre() && !$('dNombre').open) pedirNombre();
   }
 })();
 }

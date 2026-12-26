@@ -11,6 +11,7 @@ Sin configurar, o sin el enlace completo, funciona en modo de prueba: los datos 
 | Fichero | Repositorio | Quién lo cambia |
 |---|---|---|
 | `lista-compra/productos.json` (nombres y categorías) | `ammdg/APPs`, **público** | Solo la clave de editor |
+| `usuarios.json` (nombres del desplegable) | `ammdg/lista-compra-datos`, **privado** | A mano, en GitHub |
 | `marcas.json` (qué falta, quién lo marcó y cuándo) | `ammdg/lista-compra-datos`, **privado** | La clave del enlace |
 
 ## Configuración (una sola vez)
@@ -23,7 +24,10 @@ La página tiene que estar ya en `main`.
    - **Clave para compartir**: solo el repositorio `lista-compra-datos`.
    - **Clave de editor**: solo el repositorio `APPs`.
 3. Abre la página, pulsa «Set up and share», pega las dos claves y pulsa «Check and save».
-4. Copia el enlace que aparece y envíalo. Cada persona pone su nombre la primera vez; no necesita ninguna cuenta.
+4. Copia el enlace que aparece y envíalo. Cada persona elige su nombre la primera vez; no necesita ninguna cuenta.
+
+Los nombres salen de `usuarios.json`, con este formato: `{ "usuarios": ["Nombre 1", "Nombre 2"] }`.
+Si el fichero no existe, cada persona escribe el suyo.
 
 Para editar desde otro dispositivo, abre la página con `?editor` al final y pega allí las claves.
 
