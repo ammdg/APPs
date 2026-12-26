@@ -1,14 +1,14 @@
 {
   "productos": [
-    { "id": "leche", "nombre": "Leche", "categoria": "Frescos" },
-    { "id": "huevos", "nombre": "Huevos", "categoria": "Frescos" },
-    { "id": "yogures", "nombre": "Yogures", "categoria": "Frescos" },
-    { "id": "tomates", "nombre": "Tomates", "categoria": "Frescos" },
-    { "id": "pan", "nombre": "Pan", "categoria": "Despensa" },
-    { "id": "arroz", "nombre": "Arroz", "categoria": "Despensa" },
-    { "id": "aceite", "nombre": "Aceite", "categoria": "Despensa" },
-    { "id": "cafe", "nombre": "Café", "categoria": "Despensa" },
-    { "id": "detergente", "nombre": "Detergente", "categoria": "Limpieza" },
-    { "id": "papel-higienico", "nombre": "Papel higiénico", "categoria": "Limpieza" }
+    { "id": "leche", "nombre": "Milk", "categoria": "Fresh" },
+    { "id": "huevos", "nombre": "Eggs", "categoria": "Fresh" },
+    { "id": "yogures", "nombre": "Yoghurts", "categoria": "Fresh" },
+    { "id": "tomates", "nombre": "Tomatoes", "categoria": "Fresh" },
+    { "id": "pan", "nombre": "Bread", "categoria": "Pantry" },
+    { "id": "arroz", "nombre": "Rice", "categoria": "Pantry" },
+    { "id": "aceite", "nombre": "Oil", "categoria": "Pantry" },
+    { "id": "cafe", "nombre": "Coffee", "categoria": "Pantry" },
+    { "id": "detergente", "nombre": "Detergent", "categoria": "Cleaning" },
+    { "id": "papel-higienico", "nombre": "Toilet paper", "categoria": "Cleaning" }
   ]
 }

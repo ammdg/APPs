@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com; form-action 'none'; base-uri 'none'">
-<meta name="apple-mobile-web-app-title" content="Compra">
-<title>Lista de la compra</title>
+<meta name="apple-mobile-web-app-title" content="Shopping">
+<title>Shopping list</title>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#151917);--ink:light-dark(#18211c,#edf2ee);--sub:light-dark(#56635b,#a5b2aa);
 --line:light-dark(#dfe5e1,#303833);--falta:light-dark(#ffe08a,#5a4300);--ok:light-dark(#bfe8cb,#1d4a2d);--btn:light-dark(#18211c,#edf2ee);--err:light-dark(#a3201a,#ff9d94)}
@@ -54,57 +54,57 @@ label.c{display:block;margin:14px 0;font-size:15px}
 </style>
 </head>
 <body>
-<header><div class="w"><h1 id="titulo" aria-live="polite">Lista de la compra</h1><p id="estado" role="status">Cargando…</p></div></header>
+<header><div class="w"><h1 id="titulo" aria-live="polite">Shopping list</h1><p id="estado" role="status">Loading…</p></div></header>
 
 <main id="lista">
-  <section class="zona" id="zona" hidden><div class="w"><h2>Pendiente de comprar</h2><ul id="pendientes"></ul></div></section>
+  <section class="zona" id="zona" hidden><div class="w"><h2>To buy</h2><ul id="pendientes"></ul></div></section>
   <div class="w">
-    <div class="aviso" id="demo" hidden>Modo de prueba: lo que hagas aquí se queda solo en este dispositivo. Si te han compartido la lista, abre el enlace completo que te enviaron.</div>
-    <h2>No hace falta</h2>
-    <p class="nota">Marca lo que falte y subirá arriba. Al comprarlo, desmárcalo.</p>
-    <input id="buscar" type="search" placeholder="Buscar producto" aria-label="Buscar producto">
+    <div class="aviso" id="demo" hidden>Test mode: anything you do here stays on this device only. If someone shared the list with you, open the full link they sent.</div>
+    <h2>Not needed</h2>
+    <p class="nota">Tick what we need and it moves to the top. Untick it once bought.</p>
+    <input id="buscar" type="search" placeholder="Search items" aria-label="Search items">
     <div id="resto"></div>
     <div class="fila">
       <button id="bNombre"></button>
-      <button id="bEditar" hidden>Editar lista</button>
-      <button id="bConfig" hidden>Configurar y compartir</button>
+      <button id="bEditar" hidden>Edit list</button>
+      <button id="bConfig" hidden>Set up and share</button>
     </div>
   </div>
 </main>
 
 <main id="editor" class="w" hidden>
-  <h2>Editar lista</h2>
+  <h2>Edit list</h2>
   <form id="fNuevo">
-    <label class="c">Producto nuevo<input id="nNombre" maxlength="80" required></label>
-    <label class="c">Categoría<input id="nCat" maxlength="40" list="cats" placeholder="Otros"></label>
-    <button>Añadir</button>
+    <label class="c">New item<input id="nNombre" maxlength="80" required></label>
+    <label class="c">Category<input id="nCat" maxlength="40" list="cats" placeholder="Other"></label>
+    <button>Add</button>
   </form>
   <datalist id="cats"></datalist>
   <div id="filas"></div>
   <p id="eMsg" class="err" role="alert"></p>
-  <div class="fila"><button class="p" id="eGuardar">Guardar lista</button><button id="eCancelar">Cancelar</button></div>
+  <div class="fila"><button class="p" id="eGuardar">Save list</button><button id="eCancelar">Cancel</button></div>
 </main>
 
 <main id="config" class="w" hidden>
-  <h2>Configurar y compartir</h2>
-  <p class="nota">Los pasos para crear el repositorio privado y las dos claves están en el README de <code>lista-compra</code>.</p>
+  <h2>Set up and share</h2>
+  <p class="nota">The steps to create the private repository and the two keys are in the <code>lista-compra</code> README (in Spanish).</p>
   <form id="fConfig">
-    <label class="c">Clave de editor (solo tuya; no la compartas)<input id="kEditor" type="password" autocomplete="off" placeholder="github_pat_…"></label>
-    <label class="c">Clave para compartir (solo para lista-compra-datos)<input id="kComun" type="password" autocomplete="off" placeholder="github_pat_…"></label>
-    <label class="c" id="lDemo" hidden><input type="checkbox" id="usarDemo" checked> Publicar los productos que he preparado en modo de prueba</label>
+    <label class="c">Editor key (yours only; do not share it)<input id="kEditor" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+    <label class="c">Sharing key (for lista-compra-datos only)<input id="kComun" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+    <label class="c" id="lDemo" hidden><input type="checkbox" id="usarDemo" checked> Publish the items I prepared in test mode</label>
     <p id="cMsg" class="err" role="alert"></p>
-    <div class="fila"><button class="p" id="cGuardar">Comprobar y guardar</button><button type="button" id="cVolver">Volver</button><button type="button" id="cOlvidar">Borrar claves de este dispositivo</button></div>
+    <div class="fila"><button class="p" id="cGuardar">Check and save</button><button type="button" id="cVolver">Back</button><button type="button" id="cOlvidar">Remove keys from this device</button></div>
   </form>
   <div id="compartir" hidden>
-    <h2>Enlace para compartir</h2>
-    <p class="nota">Quien tenga este enlace puede ver, marcar y desmarcar. No puede editar los productos.</p>
-    <input id="enlace" readonly aria-label="Enlace para compartir">
-    <div class="fila"><button id="bCopiar">Copiar enlace</button></div>
+    <h2>Link to share</h2>
+    <p class="nota">Anyone with this link can view, tick and untick. They cannot edit the items.</p>
+    <input id="enlace" readonly aria-label="Link to share">
+    <div class="fila"><button id="bCopiar">Copy link</button></div>
   </div>
 </main>
 
-<dialog id="dNombre"><form method="dialog"><h2>¿Cómo te llamas?</h2><p class="nota">Se verá junto a lo que marques.</p><input id="iNombre" maxlength="30" required aria-label="Tu nombre"><div class="fila"><button class="p">Guardar</button></div></form></dialog>
-<div id="toast" role="status" hidden><span></span><button>Deshacer</button></div>
+<dialog id="dNombre"><form method="dialog"><h2>What is your name?</h2><p class="nota">It is shown next to anything you tick.</p><input id="iNombre" maxlength="30" required aria-label="Your name"><div class="fila"><button class="p">Save</button></div></form></dialog>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
 
 <script>
 'use strict';
@@ -142,8 +142,8 @@ async function api(ruta, clave, opciones = {}) {
   try {
     r = await fetch('https://api.github.com' + ruta, { cache: 'no-store', signal: AbortSignal.timeout(15000), ...opciones,
       headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + clave } });
-  } catch (e) { throw new Fallo(0, 'Sin conexión'); }
-  if (!r.ok) throw new Fallo(r.status, r.status === 401 ? 'La clave ha caducado o no es válida' : 'GitHub responde con el error ' + r.status);
+  } catch (e) { throw new Fallo(0, 'No connection'); }
+  if (!r.ok) throw new Fallo(r.status, r.status === 401 ? 'The key has expired or is not valid' : 'GitHub returned error ' + r.status);
   return r.json();
 }
 const aB64 = t => { let s = ''; for (const b of new TextEncoder().encode(t)) s += String.fromCharCode(b); return btoa(s); };
@@ -158,7 +158,7 @@ async function leer(f, clave) {
     if (e.estado !== 404) throw e;
     // 404 puede ser «aún no hay fichero» o «sin acceso»: no confundir lo segundo con una lista vacía.
     try { await api('/repos/' + f.repo, clave); }
-    catch (e2) { throw e2.estado === 404 ? new Fallo(404, 'La clave no da acceso a ' + f.repo) : e2; }
+    catch (e2) { throw e2.estado === 404 ? new Fallo(404, 'The key has no access to ' + f.repo) : e2; }
     return { sha: null, datos: null };
   }
 }
@@ -171,7 +171,7 @@ const choque = e => e.estado === 409 || e.estado === 422;
 
 // ---------- Datos ----------
 const limpiarProductos = d => (Array.isArray(d?.productos) ? d.productos : [])
-  .filter(p => p && p.id && p.nombre).map(p => ({ id: String(p.id), nombre: String(p.nombre), categoria: String(p.categoria || 'Otros') }));
+  .filter(p => p && p.id && p.nombre).map(p => ({ id: String(p.id), nombre: String(p.nombre), categoria: String(p.categoria || 'Other') }));
 function aplicar(marcas, ops) {
   const m = { ...marcas };
   for (const o of ops) { if (o.marca) m[o.id] = o.marca; else delete m[o.id]; }
@@ -216,10 +216,10 @@ async function sincronizar() {
     }
     cargado = true;
     ls.set('copiaMarcas', base);
-    decir('Actualizado a las ' + new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }));
+    decir('Updated at ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
   } catch (e) {
-    decir((e instanceof Fallo ? e.message : 'No se han podido leer los datos') + '. ' +
-      (cola.length ? 'Tus cambios están en este dispositivo y se reintentará enviarlos.' : 'Puede que la lista no esté al día.'), true);
+    decir((e instanceof Fallo ? e.message : 'Could not read the data') + '. ' +
+      (cola.length ? 'Your changes are saved on this device and will be sent again.' : 'The list may be out of date.'), true);
   } finally {
     ocupado = false;
     pintar();
@@ -231,14 +231,14 @@ function decir(t, mal) { $('estado').textContent = t; $('estado').className = ma
 
 function cambiar(id, marca) {
   if (demo) { base = aplicar(base, [{ id, marca }]); ls.set('demoMarcas', base); }
-  else { cola.push({ id, marca }); ls.set('cola', cola); decir('Guardando…'); clearTimeout(cambiar.t); cambiar.t = setTimeout(sincronizar, 700); }
+  else { cola.push({ id, marca }); ls.set('cola', cola); decir('Saving…'); clearTimeout(cambiar.t); cambiar.t = setTimeout(sincronizar, 700); }
   pintar();
 }
 async function alternar(p, falta) {
   if (falta && !nombre) await pedirNombre();
   const antes = marcas()[p.id] || null;
   cambiar(p.id, falta ? { quien: nombre, cuando: new Date().toISOString() } : null);
-  $('toast').firstElementChild.textContent = p.nombre + (falta ? ': falta' : ': ya no falta');
+  $('toast').firstElementChild.textContent = p.nombre + (falta ? ': needed' : ': no longer needed');
   $('toast').lastElementChild.onclick = () => { $('toast').hidden = true; cambiar(p.id, antes); };
   $('toast').hidden = false;
   clearTimeout(alternar.t); alternar.t = setTimeout(() => { $('toast').hidden = true; }, 6000);
@@ -249,10 +249,10 @@ function el(tipo, props = {}, ...hijos) { const e = Object.assign(document.creat
 function hace(iso) {
   const min = Math.floor((Date.now() - new Date(iso)) / 60000);
   if (!(min >= 0)) return '';
-  if (min < 1) return 'ahora';
-  if (min < 60) return `hace ${min} min`;
-  if (min < 1440) return `hace ${Math.floor(min / 60)} h`;
-  const d = Math.floor(min / 1440); return d === 1 ? 'hace 1 día' : `hace ${d} días`;
+  if (min < 1) return 'now';
+  if (min < 60) return `${min} min ago`;
+  if (min < 1440) return `${Math.floor(min / 60)} h ago`;
+  const d = Math.floor(min / 1440); return d === 1 ? '1 day ago' : `${d} days ago`;
 }
 function fila(p, m) {
   const c = el('input', { type: 'checkbox', id: 'p-' + p.id, checked: !!m });
@@ -269,16 +269,16 @@ function pintar() {
   const pend = productos.filter(p => m[p.id]).sort((a, b) => String(m[b.id].cuando).localeCompare(String(m[a.id].cuando)));
   const conocido = cargado || pend.length;
   document.body.classList.toggle('falta', !!pend.length);
-  $('titulo').textContent = !conocido ? 'Lista de la compra' : !pend.length ? 'No falta nada' : pend.length === 1 ? 'Falta 1 cosa' : `Faltan ${pend.length} cosas`;
+  $('titulo').textContent = !conocido ? 'Shopping list' : !pend.length ? 'Nothing needed' : pend.length === 1 ? '1 item needed' : `${pend.length} items needed`;
   $('zona').hidden = !pend.length;
   $('pendientes').replaceChildren(...pend.map(p => fila(p, m[p.id])));
   const q = normal($('buscar').value.trim());
   const resto = productos.filter(p => !m[p.id] && normal(p.nombre).includes(q));
   $('resto').replaceChildren(...categorias(resto).flatMap(c =>
     [el('h3', { textContent: c }), el('ul', {}, ...resto.filter(p => p.categoria === c).map(p => fila(p)))]));
-  if (!resto.length) $('resto').append(el('p', { className: 'nota', textContent: q ? 'Ningún producto sin marcar coincide.' : productos.length ? 'Está todo marcado.' : 'Todavía no hay productos.' }));
+  if (!resto.length) $('resto').append(el('p', { className: 'nota', textContent: q ? 'No unticked item matches.' : productos.length ? 'Everything is ticked.' : 'There are no items yet.' }));
   if (foco?.startsWith('p-')) $(foco)?.focus({ preventScroll: true });
-  $('bNombre').textContent = nombre ? `Eres ${nombre} (cambiar)` : 'Poner mi nombre';
+  $('bNombre').textContent = nombre ? `You are ${nombre} (change)` : 'Set my name';
   $('demo').hidden = !demo;
   $('bEditar').hidden = !(demo || editor);
   $('bConfig').hidden = !(demo || editor || new URLSearchParams(location.search).has('editor'));
@@ -300,7 +300,7 @@ let borrador = [], shaBorrador = null;
 $('bEditar').onclick = async () => {
   $('bEditar').disabled = true;
   try { await cargarProductos(); }
-  catch (e) { decir('No se puede editar ahora: ' + e.message, true); return; }
+  catch (e) { decir('Cannot edit right now: ' + e.message, true); return; }
   finally { $('bEditar').disabled = false; }
   borrador = productos.map(p => ({ ...p })); shaBorrador = shaProd;
   $('eMsg').textContent = ''; pintarEditor(); ver('editor');
@@ -321,25 +321,25 @@ function pintarEditor() {
     const suyos = borrador.filter(p => p.categoria === c);
     const cambia = (a, b) => { const i = borrador.indexOf(a), j = borrador.indexOf(b); [borrador[i], borrador[j]] = [b, a]; pintarEditor(); };
     return [el('div', { className: 'cab' }, el('h3', { textContent: c }),
-      boton('↑', 'Subir categoría ' + c, !ci, () => moverCategoria(c, -1)),
-      boton('↓', 'Bajar categoría ' + c, ci === cs.length - 1, () => moverCategoria(c, 1))),
+      boton('↑', 'Move category up: ' + c, !ci, () => moverCategoria(c, -1)),
+      boton('↓', 'Move category down: ' + c, ci === cs.length - 1, () => moverCategoria(c, 1))),
     ...suyos.map((p, i) => {
       const n = el('input', { value: p.nombre, maxLength: 80, oninput() { p.nombre = this.value; } });
-      n.setAttribute('aria-label', 'Nombre de ' + p.nombre);
-      const k = el('input', { value: c, maxLength: 40, onchange() { p.categoria = this.value.trim() || 'Otros'; pintarEditor(); } });
-      k.setAttribute('list', 'cats'); k.setAttribute('aria-label', 'Categoría de ' + p.nombre);
+      n.setAttribute('aria-label', 'Name of ' + p.nombre);
+      const k = el('input', { value: c, maxLength: 40, onchange() { p.categoria = this.value.trim() || 'Other'; pintarEditor(); } });
+      k.setAttribute('list', 'cats'); k.setAttribute('aria-label', 'Category of ' + p.nombre);
       return el('div', { className: 'ed' }, n, k, el('div', {},
-        boton('↑', 'Subir ' + p.nombre, !i, () => cambia(p, suyos[i - 1])),
-        boton('↓', 'Bajar ' + p.nombre, i === suyos.length - 1, () => cambia(p, suyos[i + 1])),
-        boton('✕', 'Quitar ' + p.nombre, false, () => { borrador = borrador.filter(x => x !== p); pintarEditor(); })));
+        boton('↑', 'Move up ' + p.nombre, !i, () => cambia(p, suyos[i - 1])),
+        boton('↓', 'Move down ' + p.nombre, i === suyos.length - 1, () => cambia(p, suyos[i + 1])),
+        boton('✕', 'Remove ' + p.nombre, false, () => { borrador = borrador.filter(x => x !== p); pintarEditor(); })));
     })];
   }));
 }
 $('fNuevo').onsubmit = e => {
   e.preventDefault();
   const n = $('nNombre').value.trim(); if (!n) return;
-  if (borrador.some(p => normal(p.nombre) === normal(n))) { $('eMsg').textContent = `«${n}» ya está en la lista.`; return; }
-  borrador.push({ id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nombre: n, categoria: $('nCat').value.trim() || 'Otros' });
+  if (borrador.some(p => normal(p.nombre) === normal(n))) { $('eMsg').textContent = `"${n}" is already on the list.`; return; }
+  borrador.push({ id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nombre: n, categoria: $('nCat').value.trim() || 'Other' });
   $('eMsg').textContent = ''; $('nNombre').value = ''; $('nNombre').focus(); pintarEditor();
 };
 async function publicarProductos(lista, sha) {
@@ -348,7 +348,7 @@ async function publicarProductos(lista, sha) {
     catch (e) {
       if (!choque(e)) throw e;
       // El choque puede deberse a otro commit del repositorio (p. ej. los precios de fondos): solo se reintenta si este fichero sigue igual.
-      if ((await leer(PROD, editor)).sha !== sha) throw new Fallo(409, 'La lista se ha cambiado desde otro dispositivo. Cancela y vuelve a abrir el editor');
+      if ((await leer(PROD, editor)).sha !== sha) throw new Fallo(409, 'The list was changed on another device. Cancel and open the editor again');
       if (i >= 4) throw e;
       await new Promise(r => setTimeout(r, 500 * i));
     }
@@ -356,13 +356,13 @@ async function publicarProductos(lista, sha) {
 }
 $('eGuardar').onclick = async () => {
   const lista = borrador.map(p => ({ ...p, nombre: p.nombre.trim() }));
-  if (lista.some(p => !p.nombre)) { $('eMsg').textContent = 'Hay un producto sin nombre.'; return; }
+  if (lista.some(p => !p.nombre)) { $('eMsg').textContent = 'One item has no name.'; return; }
   $('eGuardar').disabled = true; $('eMsg').textContent = '';
   try {
     if (demo) ls.set('demoProductos', { productos: lista });
     else { shaProd = await publicarProductos(lista, shaBorrador); ls.set('copiaProductos', { productos: lista }); }
     productos = lista; ultimaProd = Date.now(); pintar(); ver('lista');
-  } catch (e) { $('eMsg').textContent = 'No se ha guardado. ' + e.message + '.'; }
+  } catch (e) { $('eMsg').textContent = 'Not saved. ' + e.message + '.'; }
   $('eGuardar').disabled = false;
 };
 $('eCancelar').onclick = () => ver('lista');
@@ -377,7 +377,7 @@ function pintarConfig() {
 $('bConfig').onclick = () => { $('cMsg').textContent = ''; pintarConfig(); ver('config'); };
 $('cVolver').onclick = () => ver('lista');
 $('cOlvidar').onclick = () => {
-  if (cola.length) { $('cMsg').textContent = 'Hay cambios sin enviar. Espera a que se guarden.'; return; }
+  if (cola.length) { $('cMsg').textContent = 'Some changes have not been sent yet. Wait until they are saved.'; return; }
   for (const k of ['editor', 'comun', 'copiaMarcas', 'copiaProductos']) ls.set(k, null);
   location.replace(location.pathname);
 };
@@ -385,27 +385,27 @@ $('fConfig').onsubmit = async e => {
   e.preventDefault();
   const ke = $('kEditor').value.trim(), kc = $('kComun').value.trim();
   const mal = t => { $('cMsg').textContent = t; };
-  if (!esClave(ke) || !esClave(kc)) return mal('Las dos claves deben ser de tipo «fine-grained» y empezar por github_pat_.');
-  if (ke === kc) return mal('Las claves tienen que ser distintas: la de compartir no debe poder editar los productos.');
+  if (!esClave(ke) || !esClave(kc)) return mal('Both keys must be fine-grained and start with github_pat_.');
+  if (ke === kc) return mal('The keys must be different: the sharing key must not be able to edit the items.');
   $('cGuardar').disabled = true; mal('');
   try {
-    let paso = 'Clave para compartir';
+    let paso = 'Sharing key';
     try {
       const r = await api('/repos/' + MARC.repo, kc);
-      if (!r.private) throw new Fallo(0, MARC.repo + ' tiene que ser privado');
+      if (!r.private) throw new Fallo(0, MARC.repo + ' must be private');
       const m = await leer(MARC, kc);
       await escribir(MARC, kc, m.datos || { marcas: {} }, m.sha, 'Lista de la compra: comprobación');
       // Escribir con la clave común en el repositorio público debe fallar; se prueba con un sha imposible, que nunca llega a guardar nada.
-      paso = 'Clave de editor';
+      paso = 'Editor key';
       const p = await leer(PROD, ke);
-      if (!p.sha) throw new Fallo(0, 'Falta productos.json en la rama main de ' + PROD.repo);
-      paso = 'Clave para compartir';
+      if (!p.sha) throw new Fallo(0, 'productos.json is missing from the main branch of ' + PROD.repo);
+      paso = 'Sharing key';
       const nulo = '0'.repeat(40);
       const prueba = k => escribir(PROD, k, p.datos, nulo, 'Lista de la compra: prueba').then(() => 200, x => x.estado);
       const permisoComun = await prueba(kc);
-      if (permisoComun !== 403 && permisoComun !== 404) throw new Fallo(0, 'No se ha podido confirmar que carezca de permiso sobre ' + PROD.repo + '. Limítala a lista-compra-datos');
-      paso = 'Clave de editor';
-      if (!choque({ estado: await prueba(ke) })) throw new Fallo(0, 'No puede escribir en ' + PROD.repo + '. Revisa el permiso Contents');
+      if (permisoComun !== 403 && permisoComun !== 404) throw new Fallo(0, 'Could not confirm that it has no write access to ' + PROD.repo + '. Limit it to lista-compra-datos');
+      paso = 'Editor key';
+      if (!choque({ estado: await prueba(ke) })) throw new Fallo(0, 'It cannot write to ' + PROD.repo + '. Check the Contents permission');
       editor = ke;
       const d = ls.get('demoProductos');
       if (d && $('usarDemo').checked) { await publicarProductos(limpiarProductos(d), p.sha); ls.set('demoProductos', null); }
@@ -417,8 +417,8 @@ $('fConfig').onsubmit = async e => {
   } finally { $('cGuardar').disabled = false; }
 };
 $('bCopiar').onclick = async () => {
-  try { await navigator.clipboard.writeText($('enlace').value); $('bCopiar').textContent = 'Copiado'; }
-  catch (e) { $('enlace').select(); $('bCopiar').textContent = 'Selecciónalo y cópialo'; }
+  try { await navigator.clipboard.writeText($('enlace').value); $('bCopiar').textContent = 'Copied'; }
+  catch (e) { $('enlace').select(); $('bCopiar').textContent = 'Select it and copy it'; }
 };
 
 // ---------- Arranque ----------
@@ -428,8 +428,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sinc
 setInterval(() => { if (!document.hidden) sincronizar(); }, CADA);
 (async () => {
   if (demo) {
-    try { await cargarProductos(); decir(enlaceRoto ? 'El enlace está incompleto. Pide que te lo envíen otra vez.' : 'Modo de prueba', enlaceRoto); }
-    catch (e) { decir('No se han podido cargar los productos.', true); }
+    try { await cargarProductos(); decir(enlaceRoto ? 'The link is incomplete. Ask for it to be sent again.' : 'Test mode', enlaceRoto); }
+    catch (e) { decir('Could not load the items.', true); }
     pintar();
   } else {
     productos = limpiarProductos(ls.get('copiaProductos')); pintar();

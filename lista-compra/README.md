@@ -1,6 +1,6 @@
 # Lista de la compra
 
-Página web (un solo `index.html`, sin dependencias) con una lista fija de productos. Quien tiene el enlace
+Página web en inglés (un solo `index.html`, sin dependencias) con una lista fija de productos. Quien tiene el enlace
 marca lo que falta, que sube arriba como pendiente, y lo desmarca al comprarlo. Solo el editor cambia los productos.
 
 Se publica con GitHub Pages en https://ammdg.github.io/APPs/lista-compra/ (cuando está en la rama `main`).
@@ -22,7 +22,7 @@ La página tiene que estar ya en `main`.
    Crea dos claves, las dos con *Only select repositories* y *Repository permissions → Contents: Read and write*:
    - **Clave para compartir**: solo el repositorio `lista-compra-datos`.
    - **Clave de editor**: solo el repositorio `APPs`.
-3. Abre la página, pulsa «Configurar y compartir», pega las dos claves y pulsa «Comprobar y guardar».
+3. Abre la página, pulsa «Set up and share», pega las dos claves y pulsa «Check and save».
 4. Copia el enlace que aparece y envíalo. Cada persona pone su nombre la primera vez; no necesita ninguna cuenta.
 
 Para editar desde otro dispositivo, abre la página con `?editor` al final y pega allí las claves.
