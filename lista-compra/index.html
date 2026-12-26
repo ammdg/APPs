@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://api.github.com; form-action 'none'; base-uri 'none'">
+<meta name="apple-mobile-web-app-title" content="Compra">
+<title>Lista de la compra</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151917);--ink:light-dark(#18211c,#edf2ee);--sub:light-dark(#56635b,#a5b2aa);
+--line:light-dark(#dfe5e1,#303833);--falta:light-dark(#ffe08a,#5a4300);--ok:light-dark(#bfe8cb,#1d4a2d);--btn:light-dark(#18211c,#edf2ee);--err:light-dark(#a3201a,#ff9d94)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,sans-serif;padding-bottom:90px}
+header,.zona{background:var(--ok)}
+.falta header,.zona{background:var(--falta)}
+.w{max-width:640px;margin:auto;padding:0 16px}
+header{padding:24px 0 14px}
+h1{margin:0;font-size:34px;line-height:1.1}
+header p{margin:6px 0 0;font-size:15px}
+h2{font-size:20px;margin:26px 0 8px}
+h3{font-size:15px;margin:20px 0 2px;color:var(--sub)}
+.zona{padding:2px 0 18px}
+.zona h2{margin:8px 0 4px}
+ul{list-style:none;margin:0;padding:0}
+li label{display:flex;align-items:center;gap:12px;min-height:50px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.zona li label{border-color:light-dark(#d9b548,#83661a);font-weight:600}
+li input{width:26px;height:26px;flex:none;margin:0;accent-color:light-dark(#18211c,#ffe08a)}
+li span{flex:1;overflow-wrap:anywhere}
+li small{flex:none;max-width:48%;font-weight:400;font-size:14px;overflow-wrap:anywhere;text-align:right}
+button,input:not([type=checkbox]){font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--sub);padding:8px 12px;background:var(--bg);color:var(--ink)}
+input:not([type=checkbox]){width:100%}
+button{cursor:pointer}
+button.p{background:var(--btn);color:var(--bg);border-color:var(--btn)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid light-dark(#2468c9,#8ab8ff);outline-offset:2px}
+.fila{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.nota{color:var(--sub);font-size:15px}
+.err{color:var(--err);font-weight:600}
+.aviso{border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:16px;font-size:15px}
+.ed{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ed div{display:flex;gap:4px}
+.ed button,.cab button{width:44px;padding:0}
+.cab{display:flex;align-items:end;gap:4px;margin-top:18px}
+.cab h3{flex:1}
+@media(max-width:560px){.ed{grid-template-columns:1fr 1fr}.ed div{grid-column:1/-1;justify-content:end}}
+#toast{position:fixed;inset:auto 0 16px;margin:auto;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:12px;background:var(--btn);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px}
+dialog{border:0;border-radius:12px;padding:20px;width:min(420px,calc(100% - 32px));background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog h2{margin-top:0}
+label.c{display:block;margin:14px 0;font-size:15px}
+</style>
+</head>
+<body>
+<header><div class="w"><h1 id="titulo" aria-live="polite">Lista de la compra</h1><p id="estado" role="status">Cargando…</p></div></header>
+
+<main id="lista">
+  <section class="zona" id="zona" hidden><div class="w"><h2>Pendiente de comprar</h2><ul id="pendientes"></ul></div></section>
+  <div class="w">
+    <div class="aviso" id="demo" hidden>Modo de prueba: lo que hagas aquí se queda solo en este dispositivo. Si te han compartido la lista, abre el enlace completo que te enviaron.</div>
+    <h2>No hace falta</h2>
+    <p class="nota">Marca lo que falte y subirá arriba. Al comprarlo, desmárcalo.</p>
+    <input id="buscar" type="search" placeholder="Buscar producto" aria-label="Buscar producto">
+    <div id="resto"></div>
+    <div class="fila">
+      <button id="bNombre"></button>
+      <button id="bEditar" hidden>Editar lista</button>
+      <button id="bConfig" hidden>Configurar y compartir</button>
+    </div>
+  </div>
+</main>
+
+<main id="editor" class="w" hidden>
+  <h2>Editar lista</h2>
+  <form id="fNuevo">
+    <label class="c">Producto nuevo<input id="nNombre" maxlength="80" required></label>
+    <label class="c">Categoría<input id="nCat" maxlength="40" list="cats" placeholder="Otros"></label>
+    <button>Añadir</button>
+  </form>
+  <datalist id="cats"></datalist>
+  <div id="filas"></div>
+  <p id="eMsg" class="err" role="alert"></p>
+  <div class="fila"><button class="p" id="eGuardar">Guardar lista</button><button id="eCancelar">Cancelar</button></div>
+</main>
+
+<main id="config" class="w" hidden>
+  <h2>Configurar y compartir</h2>
+  <p class="nota">Los pasos para crear el repositorio privado y las dos claves están en el README de <code>lista-compra</code>.</p>
+  <form id="fConfig">
+    <label class="c">Clave de editor (solo tuya; no la compartas)<input id="kEditor" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+    <label class="c">Clave para compartir (solo para lista-compra-datos)<input id="kComun" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+    <label class="c" id="lDemo" hidden><input type="checkbox" id="usarDemo" checked> Publicar los productos que he preparado en modo de prueba</label>
+    <p id="cMsg" class="err" role="alert"></p>
+    <div class="fila"><button class="p" id="cGuardar">Comprobar y guardar</button><button type="button" id="cVolver">Volver</button><button type="button" id="cOlvidar">Borrar claves de este dispositivo</button></div>
+  </form>
+  <div id="compartir" hidden>
+    <h2>Enlace para compartir</h2>
+    <p class="nota">Quien tenga este enlace puede ver, marcar y desmarcar. No puede editar los productos.</p>
+    <input id="enlace" readonly aria-label="Enlace para compartir">
+    <div class="fila"><button id="bCopiar">Copiar enlace</button></div>
+  </div>
+</main>
+
+<dialog id="dNombre"><form method="dialog"><h2>¿Cómo te llamas?</h2><p class="nota">Se verá junto a lo que marques.</p><input id="iNombre" maxlength="30" required aria-label="Tu nombre"><div class="fila"><button class="p">Guardar</button></div></form></dialog>
+<div id="toast" role="status" hidden><span></span><button>Deshacer</button></div>
+
+<script>
+'use strict';
+{
+// Productos: repositorio público, solo los cambia la clave de editor.
+// Marcas (qué falta, quién y cuándo): repositorio privado, las cambia la clave del enlace.
+const PROD = { repo: 'ammdg/APPs', ruta: 'lista-compra/productos.json' };
+const MARC = { repo: 'ammdg/lista-compra-datos', ruta: 'marcas.json' };
+const CADA = 15000, CADA_PROD = 60000;
+
+const $ = id => document.getElementById(id);
+const ls = {
+  get(k) { try { return JSON.parse(localStorage.getItem('compra.' + k)); } catch (e) { return null; } },
+  set(k, v) { try { v == null ? localStorage.removeItem('compra.' + k) : localStorage.setItem('compra.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const esClave = k => /^github_pat_\w+$/.test(k || '');
+
+const trozo = location.hash.slice(1);
+const delEnlace = trozo.startsWith('k=') ? trozo.slice(2) : '';
+if (esClave(delEnlace)) ls.set('comun', delEnlace);
+let comun = ls.get('comun'), editor = ls.get('editor');
+const enlaceRoto = !!trozo && !esClave(delEnlace);
+let demo = !comun;
+let nombre = ls.get('nombre') || '';
+let productos = [], shaProd = null, ultimaProd = 0;
+// En modo compartido se arranca con la última copia para poder ver la lista sin conexión.
+let base = ls.get(demo ? 'demoMarcas' : 'copiaMarcas') || {};
+let cola = demo ? [] : ls.get('cola') || [];
+let ocupado = false, otraVez = false, ultimaEscritura = 0, cargado = demo;
+
+// ---------- GitHub ----------
+class Fallo extends Error { constructor(estado, texto) { super(texto); this.estado = estado; } }
+async function api(ruta, clave, opciones = {}) {
+  let r;
+  try {
+    r = await fetch('https://api.github.com' + ruta, { cache: 'no-store', signal: AbortSignal.timeout(15000), ...opciones,
+      headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + clave } });
+  } catch (e) { throw new Fallo(0, 'Sin conexión'); }
+  if (!r.ok) throw new Fallo(r.status, r.status === 401 ? 'La clave ha caducado o no es válida' : 'GitHub responde con el error ' + r.status);
+  return r.json();
+}
+const aB64 = t => { let s = ''; for (const b of new TextEncoder().encode(t)) s += String.fromCharCode(b); return btoa(s); };
+const deB64 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, '')), c => c.charCodeAt(0)));
+const url = f => `/repos/${f.repo}/contents/${f.ruta}`;
+
+async function leer(f, clave) {
+  try {
+    const d = await api(url(f), clave);
+    return { sha: d.sha, datos: JSON.parse(deB64(d.content)) };
+  } catch (e) {
+    if (e.estado !== 404) throw e;
+    // 404 puede ser «aún no hay fichero» o «sin acceso»: no confundir lo segundo con una lista vacía.
+    try { await api('/repos/' + f.repo, clave); }
+    catch (e2) { throw e2.estado === 404 ? new Fallo(404, 'La clave no da acceso a ' + f.repo) : e2; }
+    return { sha: null, datos: null };
+  }
+}
+async function escribir(f, clave, datos, sha, mensaje) {
+  const d = await api(url(f), clave, { method: 'PUT', body: JSON.stringify({
+    message: mensaje, content: aB64(JSON.stringify(datos, null, 2) + '\n'), ...(sha ? { sha } : {}) }) });
+  return d.content.sha;
+}
+const choque = e => e.estado === 409 || e.estado === 422;
+
+// ---------- Datos ----------
+const limpiarProductos = d => (Array.isArray(d?.productos) ? d.productos : [])
+  .filter(p => p && p.id && p.nombre).map(p => ({ id: String(p.id), nombre: String(p.nombre), categoria: String(p.categoria || 'Otros') }));
+function aplicar(marcas, ops) {
+  const m = { ...marcas };
+  for (const o of ops) { if (o.marca) m[o.id] = o.marca; else delete m[o.id]; }
+  return m;
+}
+const marcas = () => aplicar(base, cola);
+
+async function cargarProductos() {
+  if (demo) {
+    const d = ls.get('demoProductos') || await fetch('productos.json', { cache: 'no-store' }).then(r => r.json());
+    productos = limpiarProductos(d);
+  } else {
+    const r = await leer(PROD, comun);
+    productos = limpiarProductos(r.datos); shaProd = r.sha;
+    ls.set('copiaProductos', { productos });
+  }
+  ultimaProd = Date.now();
+}
+
+async function sincronizar() {
+  if (demo) return;
+  if (ocupado) { otraVez = true; return; }
+  ocupado = true;
+  try {
+    if (Date.now() - ultimaProd > CADA_PROD && $('editor').hidden) await cargarProductos();
+    for (let intento = 1; ; intento++) {
+      // Justo después de escribir, GitHub puede devolver aún la versión anterior.
+      if (!cola.length && Date.now() - ultimaEscritura < 5000) break;
+      const { sha, datos } = await leer(MARC, comun);
+      const leidas = datos?.marcas || {};
+      const n = cola.length;
+      if (!n) { base = leidas; break; }
+      const nuevas = aplicar(leidas, cola.slice(0, n));
+      try { await escribir(MARC, comun, { marcas: nuevas }, sha, 'Lista de la compra: marcas'); }
+      catch (e) {
+        if (!choque(e) || intento >= 6) throw e;
+        await new Promise(r => setTimeout(r, 300 * intento + Math.random() * 500));
+        continue;
+      }
+      base = nuevas; cola.splice(0, n); ls.set('cola', cola); ultimaEscritura = Date.now();
+      if (!cola.length) break;
+    }
+    cargado = true;
+    ls.set('copiaMarcas', base);
+    decir('Actualizado a las ' + new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }));
+  } catch (e) {
+    decir((e instanceof Fallo ? e.message : 'No se han podido leer los datos') + '. ' +
+      (cola.length ? 'Tus cambios están en este dispositivo y se reintentará enviarlos.' : 'Puede que la lista no esté al día.'), true);
+  } finally {
+    ocupado = false;
+    pintar();
+    if (otraVez) { otraVez = false; sincronizar(); }
+  }
+}
+
+function decir(t, mal) { $('estado').textContent = t; $('estado').className = mal ? 'err' : ''; }
+
+function cambiar(id, marca) {
+  if (demo) { base = aplicar(base, [{ id, marca }]); ls.set('demoMarcas', base); }
+  else { cola.push({ id, marca }); ls.set('cola', cola); decir('Guardando…'); clearTimeout(cambiar.t); cambiar.t = setTimeout(sincronizar, 700); }
+  pintar();
+}
+async function alternar(p, falta) {
+  if (falta && !nombre) await pedirNombre();
+  const antes = marcas()[p.id] || null;
+  cambiar(p.id, falta ? { quien: nombre, cuando: new Date().toISOString() } : null);
+  $('toast').firstElementChild.textContent = p.nombre + (falta ? ': falta' : ': ya no falta');
+  $('toast').lastElementChild.onclick = () => { $('toast').hidden = true; cambiar(p.id, antes); };
+  $('toast').hidden = false;
+  clearTimeout(alternar.t); alternar.t = setTimeout(() => { $('toast').hidden = true; }, 6000);
+}
+
+// ---------- Pantalla ----------
+function el(tipo, props = {}, ...hijos) { const e = Object.assign(document.createElement(tipo), props); e.append(...hijos); return e; }
+function hace(iso) {
+  const min = Math.floor((Date.now() - new Date(iso)) / 60000);
+  if (!(min >= 0)) return '';
+  if (min < 1) return 'ahora';
+  if (min < 60) return `hace ${min} min`;
+  if (min < 1440) return `hace ${Math.floor(min / 60)} h`;
+  const d = Math.floor(min / 1440); return d === 1 ? 'hace 1 día' : `hace ${d} días`;
+}
+function fila(p, m) {
+  const c = el('input', { type: 'checkbox', id: 'p-' + p.id, checked: !!m });
+  c.onchange = () => alternar(p, c.checked);
+  const l = el('label', {}, c, el('span', { textContent: p.nombre }));
+  if (m) l.append(el('small', { textContent: [m.quien, hace(m.cuando)].filter(Boolean).join(' · ') }));
+  return el('li', {}, l);
+}
+const normal = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const categorias = lista => [...new Set(lista.map(p => p.categoria))];
+
+function pintar() {
+  const m = marcas(), foco = document.activeElement?.id;
+  const pend = productos.filter(p => m[p.id]).sort((a, b) => String(m[b.id].cuando).localeCompare(String(m[a.id].cuando)));
+  const conocido = cargado || pend.length;
+  document.body.classList.toggle('falta', !!pend.length);
+  $('titulo').textContent = !conocido ? 'Lista de la compra' : !pend.length ? 'No falta nada' : pend.length === 1 ? 'Falta 1 cosa' : `Faltan ${pend.length} cosas`;
+  $('zona').hidden = !pend.length;
+  $('pendientes').replaceChildren(...pend.map(p => fila(p, m[p.id])));
+  const q = normal($('buscar').value.trim());
+  const resto = productos.filter(p => !m[p.id] && normal(p.nombre).includes(q));
+  $('resto').replaceChildren(...categorias(resto).flatMap(c =>
+    [el('h3', { textContent: c }), el('ul', {}, ...resto.filter(p => p.categoria === c).map(p => fila(p)))]));
+  if (!resto.length) $('resto').append(el('p', { className: 'nota', textContent: q ? 'Ningún producto sin marcar coincide.' : productos.length ? 'Está todo marcado.' : 'Todavía no hay productos.' }));
+  if (foco?.startsWith('p-')) $(foco)?.focus({ preventScroll: true });
+  $('bNombre').textContent = nombre ? `Eres ${nombre} (cambiar)` : 'Poner mi nombre';
+  $('demo').hidden = !demo;
+  $('bEditar').hidden = !(demo || editor);
+  $('bConfig').hidden = !(demo || editor || new URLSearchParams(location.search).has('editor'));
+}
+function ver(id) { for (const x of ['lista', 'editor', 'config']) $(x).hidden = x !== id; scrollTo(0, 0); }
+
+function pedirNombre() {
+  return new Promise(ok => {
+    $('iNombre').value = nombre;
+    $('dNombre').onclose = () => { nombre = $('iNombre').value.trim() || nombre; ls.set('nombre', nombre); pintar(); ok(); };
+    $('dNombre').showModal();
+  });
+}
+$('bNombre').onclick = pedirNombre;
+$('buscar').oninput = pintar;
+
+// ---------- Editor ----------
+let borrador = [], shaBorrador = null;
+$('bEditar').onclick = async () => {
+  $('bEditar').disabled = true;
+  try { await cargarProductos(); }
+  catch (e) { decir('No se puede editar ahora: ' + e.message, true); return; }
+  finally { $('bEditar').disabled = false; }
+  borrador = productos.map(p => ({ ...p })); shaBorrador = shaProd;
+  $('eMsg').textContent = ''; pintarEditor(); ver('editor');
+};
+function boton(texto, nombreAcc, apagado, fn) {
+  const b = el('button', { type: 'button', textContent: texto, disabled: apagado, onclick: fn });
+  b.setAttribute('aria-label', nombreAcc); return b;
+}
+function moverCategoria(c, d) {
+  const cs = categorias(borrador), i = cs.indexOf(c);
+  [cs[i], cs[i + d]] = [cs[i + d], cs[i]];
+  borrador = cs.flatMap(x => borrador.filter(p => p.categoria === x)); pintarEditor();
+}
+function pintarEditor() {
+  const cs = categorias(borrador);
+  $('cats').replaceChildren(...cs.map(c => el('option', { value: c })));
+  $('filas').replaceChildren(...cs.flatMap((c, ci) => {
+    const suyos = borrador.filter(p => p.categoria === c);
+    const cambia = (a, b) => { const i = borrador.indexOf(a), j = borrador.indexOf(b); [borrador[i], borrador[j]] = [b, a]; pintarEditor(); };
+    return [el('div', { className: 'cab' }, el('h3', { textContent: c }),
+      boton('↑', 'Subir categoría ' + c, !ci, () => moverCategoria(c, -1)),
+      boton('↓', 'Bajar categoría ' + c, ci === cs.length - 1, () => moverCategoria(c, 1))),
+    ...suyos.map((p, i) => {
+      const n = el('input', { value: p.nombre, maxLength: 80, oninput() { p.nombre = this.value; } });
+      n.setAttribute('aria-label', 'Nombre de ' + p.nombre);
+      const k = el('input', { value: c, maxLength: 40, onchange() { p.categoria = this.value.trim() || 'Otros'; pintarEditor(); } });
+      k.setAttribute('list', 'cats'); k.setAttribute('aria-label', 'Categoría de ' + p.nombre);
+      return el('div', { className: 'ed' }, n, k, el('div', {},
+        boton('↑', 'Subir ' + p.nombre, !i, () => cambia(p, suyos[i - 1])),
+        boton('↓', 'Bajar ' + p.nombre, i === suyos.length - 1, () => cambia(p, suyos[i + 1])),
+        boton('✕', 'Quitar ' + p.nombre, false, () => { borrador = borrador.filter(x => x !== p); pintarEditor(); })));
+    })];
+  }));
+}
+$('fNuevo').onsubmit = e => {
+  e.preventDefault();
+  const n = $('nNombre').value.trim(); if (!n) return;
+  if (borrador.some(p => normal(p.nombre) === normal(n))) { $('eMsg').textContent = `«${n}» ya está en la lista.`; return; }
+  borrador.push({ id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nombre: n, categoria: $('nCat').value.trim() || 'Otros' });
+  $('eMsg').textContent = ''; $('nNombre').value = ''; $('nNombre').focus(); pintarEditor();
+};
+async function publicarProductos(lista, sha) {
+  for (let i = 1; ; i++) {
+    try { return await escribir(PROD, editor, { productos: lista }, sha, 'Lista de la compra: productos'); }
+    catch (e) {
+      if (!choque(e)) throw e;
+      // El choque puede deberse a otro commit del repositorio (p. ej. los precios de fondos): solo se reintenta si este fichero sigue igual.
+      if ((await leer(PROD, editor)).sha !== sha) throw new Fallo(409, 'La lista se ha cambiado desde otro dispositivo. Cancela y vuelve a abrir el editor');
+      if (i >= 4) throw e;
+      await new Promise(r => setTimeout(r, 500 * i));
+    }
+  }
+}
+$('eGuardar').onclick = async () => {
+  const lista = borrador.map(p => ({ ...p, nombre: p.nombre.trim() }));
+  if (lista.some(p => !p.nombre)) { $('eMsg').textContent = 'Hay un producto sin nombre.'; return; }
+  $('eGuardar').disabled = true; $('eMsg').textContent = '';
+  try {
+    if (demo) ls.set('demoProductos', { productos: lista });
+    else { shaProd = await publicarProductos(lista, shaBorrador); ls.set('copiaProductos', { productos: lista }); }
+    productos = lista; ultimaProd = Date.now(); pintar(); ver('lista');
+  } catch (e) { $('eMsg').textContent = 'No se ha guardado. ' + e.message + '.'; }
+  $('eGuardar').disabled = false;
+};
+$('eCancelar').onclick = () => ver('lista');
+
+// ---------- Configuración ----------
+function pintarConfig() {
+  $('kEditor').value = editor || ''; $('kComun').value = comun || '';
+  $('lDemo').hidden = !ls.get('demoProductos');
+  $('compartir').hidden = !(comun && editor);
+  $('enlace').value = comun ? location.origin + location.pathname + '#k=' + comun : '';
+}
+$('bConfig').onclick = () => { $('cMsg').textContent = ''; pintarConfig(); ver('config'); };
+$('cVolver').onclick = () => ver('lista');
+$('cOlvidar').onclick = () => {
+  if (cola.length) { $('cMsg').textContent = 'Hay cambios sin enviar. Espera a que se guarden.'; return; }
+  for (const k of ['editor', 'comun', 'copiaMarcas', 'copiaProductos']) ls.set(k, null);
+  location.replace(location.pathname);
+};
+$('fConfig').onsubmit = async e => {
+  e.preventDefault();
+  const ke = $('kEditor').value.trim(), kc = $('kComun').value.trim();
+  const mal = t => { $('cMsg').textContent = t; };
+  if (!esClave(ke) || !esClave(kc)) return mal('Las dos claves deben ser de tipo «fine-grained» y empezar por github_pat_.');
+  if (ke === kc) return mal('Las claves tienen que ser distintas: la de compartir no debe poder editar los productos.');
+  $('cGuardar').disabled = true; mal('');
+  try {
+    let paso = 'Clave para compartir';
+    try {
+      const r = await api('/repos/' + MARC.repo, kc);
+      if (!r.private) throw new Fallo(0, MARC.repo + ' tiene que ser privado');
+      const m = await leer(MARC, kc);
+      await escribir(MARC, kc, m.datos || { marcas: {} }, m.sha, 'Lista de la compra: comprobación');
+      // Escribir con la clave común en el repositorio público debe fallar; se prueba con un sha imposible, que nunca llega a guardar nada.
+      paso = 'Clave de editor';
+      const p = await leer(PROD, ke);
+      if (!p.sha) throw new Fallo(0, 'Falta productos.json en la rama main de ' + PROD.repo);
+      paso = 'Clave para compartir';
+      const nulo = '0'.repeat(40);
+      const prueba = k => escribir(PROD, k, p.datos, nulo, 'Lista de la compra: prueba').then(() => 200, x => x.estado);
+      const permisoComun = await prueba(kc);
+      if (permisoComun !== 403 && permisoComun !== 404) throw new Fallo(0, 'No se ha podido confirmar que carezca de permiso sobre ' + PROD.repo + '. Limítala a lista-compra-datos');
+      paso = 'Clave de editor';
+      if (!choque({ estado: await prueba(ke) })) throw new Fallo(0, 'No puede escribir en ' + PROD.repo + '. Revisa el permiso Contents');
+      editor = ke;
+      const d = ls.get('demoProductos');
+      if (d && $('usarDemo').checked) { await publicarProductos(limpiarProductos(d), p.sha); ls.set('demoProductos', null); }
+    } catch (x) { editor = ls.get('editor'); return mal(paso + ': ' + x.message + '.'); }
+    editor = ke; comun = kc; ls.set('editor', ke); ls.set('comun', kc);
+    demo = false; base = {}; cola = ls.get('cola') || []; ultimaProd = 0; ultimaEscritura = 0; cargado = false;
+    history.replaceState(null, '', location.pathname + location.search);
+    pintarConfig(); await sincronizar();
+  } finally { $('cGuardar').disabled = false; }
+};
+$('bCopiar').onclick = async () => {
+  try { await navigator.clipboard.writeText($('enlace').value); $('bCopiar').textContent = 'Copiado'; }
+  catch (e) { $('enlace').select(); $('bCopiar').textContent = 'Selecciónalo y cópialo'; }
+};
+
+// ---------- Arranque ----------
+addEventListener('hashchange', () => location.reload());
+addEventListener('online', sincronizar);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizar(); });
+setInterval(() => { if (!document.hidden) sincronizar(); }, CADA);
+(async () => {
+  if (demo) {
+    try { await cargarProductos(); decir(enlaceRoto ? 'El enlace está incompleto. Pide que te lo envíen otra vez.' : 'Modo de prueba', enlaceRoto); }
+    catch (e) { decir('No se han podido cargar los productos.', true); }
+    pintar();
+  } else {
+    productos = limpiarProductos(ls.get('copiaProductos')); pintar();
+    if (!nombre) pedirNombre();
+    sincronizar();
+  }
+})();
+}
+</script>
+</body>
+</html>
