@@ -21,6 +21,136 @@
       "categoria": "Fruit & vegetables"
     },
     {
+      "id": "garlic",
+      "nombre": "Garlic",
+      "categoria": "Fruit & vegetables"
+    },
+    {
+      "id": "peppers",
+      "nombre": "Peppers",
+      "categoria": "Fruit & vegetables"
+    },
+    {
+      "id": "courgettes",
+      "nombre": "Courgettes",
+      "categoria": "Fruit & vegetables"
+    },
+    {
+      "id": "lettuce",
+      "nombre": "Lettuce",
+      "categoria": "Fruit & vegetables"
+    },
+    {
+      "id": "cucumber",
+      "nombre": "Cucumber",
+      "categoria": "Fruit & vegetables"
+    },
+    {
+      "id": "bananas",
+      "nombre": "Bananas",
+      "categoria": "Fruit & vegetables"
+    },
+    {
+      "id": "apples",
+      "nombre": "Apples",
+      "categoria": "Fruit & vegetables"
+    },
+    {
+      "id": "oranges",
+      "nombre": "Oranges",
+      "categoria": "Fruit & vegetables"
+    },
+    {
+      "id": "lemons",
+      "nombre": "Lemons",
+      "categoria": "Fruit & vegetables"
+    },
+    {
+      "id": "chicken-breasts",
+      "nombre": "Chicken breasts",
+      "categoria": "Meat"
+    },
+    {
+      "id": "chicken-thighs",
+      "nombre": "Chicken thighs",
+      "categoria": "Meat"
+    },
+    {
+      "id": "minced-beef",
+      "nombre": "Minced beef",
+      "categoria": "Meat"
+    },
+    {
+      "id": "beef-steaks",
+      "nombre": "Beef steaks",
+      "categoria": "Meat"
+    },
+    {
+      "id": "pork-loin",
+      "nombre": "Pork loin",
+      "categoria": "Meat"
+    },
+    {
+      "id": "panceta",
+      "nombre": "Panceta",
+      "categoria": "Meat"
+    },
+    {
+      "id": "sausages",
+      "nombre": "Sausages",
+      "categoria": "Meat"
+    },
+    {
+      "id": "salmon",
+      "nombre": "Salmon",
+      "categoria": "Fish"
+    },
+    {
+      "id": "hake",
+      "nombre": "Hake",
+      "categoria": "Fish"
+    },
+    {
+      "id": "cod",
+      "nombre": "Cod",
+      "categoria": "Fish"
+    },
+    {
+      "id": "prawns",
+      "nombre": "Prawns",
+      "categoria": "Fish"
+    },
+    {
+      "id": "cooked-ham",
+      "nombre": "Cooked ham",
+      "categoria": "Deli & cheese"
+    },
+    {
+      "id": "serrano-ham",
+      "nombre": "Serrano ham",
+      "categoria": "Deli & cheese"
+    },
+    {
+      "id": "chorizo",
+      "nombre": "Chorizo",
+      "categoria": "Deli & cheese"
+    },
+    {
+      "id": "turkey-slices",
+      "nombre": "Turkey slices",
+      "categoria": "Deli & cheese"
+    },
+    {
+      "id": "sliced-cheese",
+      "nombre": "Sliced cheese",
+      "categoria": "Deli & cheese"
+    },
+    {
+      "id": "cured-cheese",
+      "nombre": "Cured cheese",
+      "categoria": "Deli & cheese"
+    },
+    {
       "id": "leche",
       "nombre": "Milk",
       "categoria": "Dairy & eggs"
@@ -36,9 +166,54 @@
       "categoria": "Dairy & eggs"
     },
     {
+      "id": "butter",
+      "nombre": "Butter",
+      "categoria": "Dairy & eggs"
+    },
+    {
+      "id": "grated-cheese",
+      "nombre": "Grated cheese",
+      "categoria": "Dairy & eggs"
+    },
+    {
       "id": "pan",
       "nombre": "Bread",
       "categoria": "Bakery"
+    },
+    {
+      "id": "sliced-bread",
+      "nombre": "Sliced bread",
+      "categoria": "Bakery"
+    },
+    {
+      "id": "cola-cao",
+      "nombre": "Cola Cao",
+      "categoria": "Breakfast"
+    },
+    {
+      "id": "cafe",
+      "nombre": "Coffee",
+      "categoria": "Breakfast"
+    },
+    {
+      "id": "tea",
+      "nombre": "Tea",
+      "categoria": "Breakfast"
+    },
+    {
+      "id": "cereal",
+      "nombre": "Cereal",
+      "categoria": "Breakfast"
+    },
+    {
+      "id": "biscuits",
+      "nombre": "Biscuits",
+      "categoria": "Breakfast"
+    },
+    {
+      "id": "jam",
+      "nombre": "Jam",
+      "categoria": "Breakfast"
     },
     {
       "id": "arroz",
@@ -51,9 +226,144 @@
       "categoria": "Pantry"
     },
     {
-      "id": "cafe",
-      "nombre": "Coffee",
+      "id": "pasta",
+      "nombre": "Pasta",
       "categoria": "Pantry"
+    },
+    {
+      "id": "lentils",
+      "nombre": "Lentils",
+      "categoria": "Pantry"
+    },
+    {
+      "id": "chickpeas",
+      "nombre": "Chickpeas",
+      "categoria": "Pantry"
+    },
+    {
+      "id": "tinned-tomatoes",
+      "nombre": "Tinned tomatoes",
+      "categoria": "Pantry"
+    },
+    {
+      "id": "tinned-tuna",
+      "nombre": "Tinned tuna",
+      "categoria": "Pantry"
+    },
+    {
+      "id": "flour",
+      "nombre": "Flour",
+      "categoria": "Pantry"
+    },
+    {
+      "id": "sugar",
+      "nombre": "Sugar",
+      "categoria": "Pantry"
+    },
+    {
+      "id": "salt",
+      "nombre": "Salt",
+      "categoria": "Pantry"
+    },
+    {
+      "id": "vinegar",
+      "nombre": "Vinegar",
+      "categoria": "Pantry"
+    },
+    {
+      "id": "stock",
+      "nombre": "Stock",
+      "categoria": "Pantry"
+    },
+    {
+      "id": "crisps",
+      "nombre": "Crisps",
+      "categoria": "Snacks & sweets"
+    },
+    {
+      "id": "olives",
+      "nombre": "Olives",
+      "categoria": "Snacks & sweets"
+    },
+    {
+      "id": "nuts",
+      "nombre": "Nuts",
+      "categoria": "Snacks & sweets"
+    },
+    {
+      "id": "chocolate",
+      "nombre": "Chocolate",
+      "categoria": "Snacks & sweets"
+    },
+    {
+      "id": "frozen-peas",
+      "nombre": "Frozen peas",
+      "categoria": "Frozen"
+    },
+    {
+      "id": "frozen-pizza",
+      "nombre": "Frozen pizza",
+      "categoria": "Frozen"
+    },
+    {
+      "id": "ice-cream",
+      "nombre": "Ice cream",
+      "categoria": "Frozen"
+    },
+    {
+      "id": "water",
+      "nombre": "Water",
+      "categoria": "Drinks"
+    },
+    {
+      "id": "orange-juice",
+      "nombre": "Orange juice",
+      "categoria": "Drinks"
+    },
+    {
+      "id": "beer",
+      "nombre": "Beer",
+      "categoria": "Drinks"
+    },
+    {
+      "id": "wine",
+      "nombre": "Wine",
+      "categoria": "Drinks"
+    },
+    {
+      "id": "soft-drinks",
+      "nombre": "Soft drinks",
+      "categoria": "Drinks"
+    },
+    {
+      "id": "papel-higienico",
+      "nombre": "Toilet paper",
+      "categoria": "Paper & household"
+    },
+    {
+      "id": "paper-napkins",
+      "nombre": "Paper napkins",
+      "categoria": "Paper & household"
+    },
+    {
+      "id": "kitchen-roll",
+      "nombre": "Kitchen roll",
+      "categoria": "Paper & household"
+    },
+    {
+      "id": "bin-bags",
+      "nombre": "Bin bags",
+      "categoria": "Paper & household"
+    },
+    {
+      "id": "aluminium-foil",
+      "nombre": "Aluminium foil",
+      "categoria": "Paper & household"
+    },
+    {
+      "id": "cling-film",
+      "nombre": "Cling film",
+      "categoria": "Paper & household"
     },
     {
       "id": "detergente",
@@ -61,9 +371,44 @@
       "categoria": "Cleaning"
     },
     {
-      "id": "papel-higienico",
-      "nombre": "Toilet paper",
+      "id": "washing-up-liquid",
+      "nombre": "Washing-up liquid",
       "categoria": "Cleaning"
+    },
+    {
+      "id": "dishwasher-tablets",
+      "nombre": "Dishwasher tablets",
+      "categoria": "Cleaning"
+    },
+    {
+      "id": "bleach",
+      "nombre": "Bleach",
+      "categoria": "Cleaning"
+    },
+    {
+      "id": "sponges",
+      "nombre": "Sponges",
+      "categoria": "Cleaning"
+    },
+    {
+      "id": "shower-gel",
+      "nombre": "Shower gel",
+      "categoria": "Personal care"
+    },
+    {
+      "id": "shampoo",
+      "nombre": "Shampoo",
+      "categoria": "Personal care"
+    },
+    {
+      "id": "toothpaste",
+      "nombre": "Toothpaste",
+      "categoria": "Personal care"
+    },
+    {
+      "id": "deodorant",
+      "nombre": "Deodorant",
+      "categoria": "Personal care"
     }
   ]
 }
