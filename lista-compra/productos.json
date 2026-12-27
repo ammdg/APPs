@@ -1,29 +1,44 @@
 {
   "productos": [
     {
+      "id": "tomates",
+      "nombre": "Tomatoes",
+      "categoria": "Fruit & vegetables"
+    },
+    {
+      "id": "pmy51t611frpg",
+      "nombre": "Onions",
+      "categoria": "Fruit & vegetables"
+    },
+    {
+      "id": "pmy51tawbzhx4",
+      "nombre": "Carrots",
+      "categoria": "Fruit & vegetables"
+    },
+    {
+      "id": "pmy541dmw5y4x",
+      "nombre": "Potatoes",
+      "categoria": "Fruit & vegetables"
+    },
+    {
       "id": "leche",
       "nombre": "Milk",
-      "categoria": "Fresh"
+      "categoria": "Dairy & eggs"
     },
     {
       "id": "huevos",
       "nombre": "Eggs",
-      "categoria": "Fresh"
+      "categoria": "Dairy & eggs"
     },
     {
       "id": "yogures",
       "nombre": "Yoghurts",
-      "categoria": "Fresh"
-    },
-    {
-      "id": "tomates",
-      "nombre": "Tomatoes",
-      "categoria": "Fresh"
+      "categoria": "Dairy & eggs"
     },
     {
       "id": "pan",
       "nombre": "Bread",
-      "categoria": "Pantry"
+      "categoria": "Bakery"
     },
     {
       "id": "arroz",
@@ -49,21 +64,6 @@
       "id": "papel-higienico",
       "nombre": "Toilet paper",
       "categoria": "Cleaning"
-    },
-    {
-      "id": "pmy51t611frpg",
-      "nombre": "Onions",
-      "categoria": "Fresh"
-    },
-    {
-      "id": "pmy51tawbzhx4",
-      "nombre": "Carrots",
-      "categoria": "Fresh"
-    },
-    {
-      "id": "pmy541dmw5y4x",
-      "nombre": "Potatoes",
-      "categoria": "Fresh"
     }
   ]
 }

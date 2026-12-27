@@ -60,8 +60,7 @@ label.c{display:block;margin:14px 0;font-size:15px}
   <section class="zona" id="zona" hidden><div class="w"><h2>To buy</h2><ul id="pendientes"></ul></div></section>
   <div class="w">
     <div class="aviso" id="demo" hidden>Test mode: anything you do here stays on this device only. If someone shared the list with you, open the full link they sent.</div>
-    <h2>Not needed</h2>
-    <p class="nota">Tick what we need and it moves to the top. Untick it once bought.</p>
+    <p class="nota" style="margin-top:20px">Tick what we need and it moves to the top. Untick it once bought.</p>
     <label class="c" id="lQuien" hidden>Who are you?<select id="quien"></select></label>
     <input id="buscar" type="search" placeholder="Search items" aria-label="Search items">
     <div id="resto"></div>
@@ -77,10 +76,9 @@ label.c{display:block;margin:14px 0;font-size:15px}
   <h2>Edit list</h2>
   <form id="fNuevo">
     <label class="c">New item<input id="nNombre" maxlength="80" required></label>
-    <label class="c">Category<input id="nCat" maxlength="40" list="cats" placeholder="Other"></label>
+    <label class="c">Category<select id="nCat" required></select></label>
     <button>Add</button>
   </form>
-  <datalist id="cats"></datalist>
   <div id="filas"></div>
   <p id="eMsg" class="err" role="alert"></p>
   <div class="fila"><button class="p" id="eGuardar">Save list</button><button id="eCancelar">Cancel</button></div>
@@ -116,6 +114,7 @@ label.c{display:block;margin:14px 0;font-size:15px}
 const PROD = { repo: 'ammdg/APPs', ruta: 'lista-compra/productos.json' };
 const MARC = { repo: 'ammdg/lista-compra-datos', ruta: 'marcas.json' };
 const USUA = { repo: MARC.repo, ruta: 'usuarios.json' };
+const CATEGORIAS = ['Fruit & vegetables', 'Meat & fish', 'Dairy & eggs', 'Bakery', 'Pantry', 'Snacks & sweets', 'Frozen', 'Drinks', 'Cleaning', 'Personal care', 'Pets', 'Other'];
 const CADA = 15000, CADA_PROD = 60000;
 
 const $ = id => document.getElementById(id);
@@ -341,7 +340,11 @@ function moverCategoria(c, d) {
 }
 function pintarEditor() {
   const cs = categorias(borrador);
-  $('cats').replaceChildren(...cs.map(c => el('option', { value: c })));
+  // Se conservan las categorías que ya estén en uso aunque no sean de las prefijadas.
+  const opcs = () => [...new Set([...CATEGORIAS, ...cs])].map(c => el('option', { value: c, textContent: c }));
+  const elegida = $('nCat').value;
+  $('nCat').replaceChildren(el('option', { value: '', textContent: 'Choose a category', disabled: true }), ...opcs());
+  $('nCat').value = elegida; if ($('nCat').selectedIndex < 0) $('nCat').value = '';
   $('filas').replaceChildren(...cs.flatMap((c, ci) => {
     const suyos = borrador.filter(p => p.categoria === c);
     const cambia = (a, b) => { const i = borrador.indexOf(a), j = borrador.indexOf(b); [borrador[i], borrador[j]] = [b, a]; pintarEditor(); };
@@ -351,8 +354,8 @@ function pintarEditor() {
     ...suyos.map((p, i) => {
       const n = el('input', { value: p.nombre, maxLength: 80, oninput() { p.nombre = this.value; } });
       n.setAttribute('aria-label', 'Name of ' + p.nombre);
-      const k = el('input', { value: c, maxLength: 40, onchange() { p.categoria = this.value.trim() || 'Other'; pintarEditor(); } });
-      k.setAttribute('list', 'cats'); k.setAttribute('aria-label', 'Category of ' + p.nombre);
+      const k = el('select', { onchange() { p.categoria = this.value; pintarEditor(); } }, ...opcs());
+      k.value = c; k.setAttribute('aria-label', 'Category of ' + p.nombre);
       return el('div', { className: 'ed' }, n, k, el('div', {},
         boton('↑', 'Move up ' + p.nombre, !i, () => cambia(p, suyos[i - 1])),
         boton('↓', 'Move down ' + p.nombre, i === suyos.length - 1, () => cambia(p, suyos[i + 1])),
@@ -364,7 +367,7 @@ $('fNuevo').onsubmit = e => {
   e.preventDefault();
   const n = $('nNombre').value.trim(); if (!n) return;
   if (borrador.some(p => normal(p.nombre) === normal(n))) { $('eMsg').textContent = `"${n}" is already on the list.`; return; }
-  borrador.push({ id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nombre: n, categoria: $('nCat').value.trim() || 'Other' });
+  borrador.push({ id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nombre: n, categoria: $('nCat').value });
   $('eMsg').textContent = ''; $('nNombre').value = ''; $('nNombre').focus(); pintarEditor();
 };
 async function publicarProductos(lista, sha) {
