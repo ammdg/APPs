@@ -59,6 +59,11 @@
       "id": "pmy51tawbzhx4",
       "nombre": "Carrots",
       "categoria": "Fresh"
+    },
+    {
+      "id": "pmy541dmw5y4x",
+      "nombre": "Potatoes",
+      "categoria": "Fresh"
     }
   ]
 }
