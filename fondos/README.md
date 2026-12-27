@@ -16,9 +16,11 @@ haya y su fecha; se recarga sola cada 5 minutos y al volver a abrirla.
   Pages): revela qué fondos tienes, pero no cuánto.
 - `precios.py`: cada 30 minutos (todos los días; GitHub retrasa y salta muchas) el workflow `.github/workflows/fondos.yml` descarga el
   último valor liquidativo de cada ISIN y lo añade a `precios.json` (solo precios, con su fecha).
-  Fuentes: FT Markets (redondea a 2 decimales), Quefondos y Yahoo Finance (estas dos dan el valor
-  liquidativo completo). Se usa el valor completo solo si cuadra con el de FT (diferencia ≤ 0,5 % el
-  mismo día); si no, el de FT. De Yahoo solo se usan las series de fondos (símbolos `0P...`). Si una
+  Fuentes: FT Markets (redondea a 2 decimales), Finect, Quefondos y Yahoo Finance (estas tres suelen dar
+  el valor liquidativo completo). El valor completo se usa solo si cuadra con el de FT: diferencia ≤ 0,5 %
+  si es del mismo día, o ≤ 5 % si es de un día más reciente. Entre los que cuadran se usa el más reciente
+  (a igual fecha, por ese orden) y, si no cuadra ninguno, el de FT. Si FT falla, se usa la primera de las
+  otras que responda. De Yahoo solo se usan las series de fondos (símbolos `0P...`). Si una
   fuente falla, se usan las demás. **No son APIs oficiales**: si cambian su web, la descarga
   puede romperse; en ese caso la web avisa y puedes poner el precio a mano.
 - Tus **participaciones e importes se guardan en tu navegador** (`localStorage`, clave `fondos.v1`) y,
