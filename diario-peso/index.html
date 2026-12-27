@@ -332,7 +332,7 @@ function loadLocal() {
   } catch (e) {}
   return {entries: [], deleted: []};
 }
-function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); return true; } catch (e) { return false; } }
 function merge(a, b) {
   var m = new Map();
   a.entries.concat(b.entries).forEach(function (e) {
@@ -381,14 +381,19 @@ async function initCloud() {
     if (needsPush || !snap.exists && state.entries.length) await pushNow(); else setSync('cloud');
   } catch (e) { setSync('error'); }
 }
-function commit() { saveLocal(); renderAll(); schedulePush(); }
+// Guarda, pinta y avisa. Si el navegador no deja guardar (y no hay copia en la cuenta), lo dice en vez de `msg`.
+function commit(msg) {
+  var ok = saveLocal() || !!dbDoc;
+  renderAll(); schedulePush();
+  if (ok) toast(msg);
+  else toast('No se ha podido guardar en este navegador: el cambio se perderá al cerrar la página. Exporta el CSV ahora.', 10000);
+}
 function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function addEntry(kg, t) {
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   state.entries.push({id: newId(), t: t, kg: kg, u: Date.now()});
   state.entries.sort(function (a, b) { return a.t - b.t; });
-  commit();
-  toast('Guardado: ' + fmt(kg) + ' kg · ' + whenText(t).toLowerCase());
+  commit('Guardado: ' + fmt(kg) + ' kg · ' + whenText(t).toLowerCase());
 }
 
 /* ---------- datos de ejemplo (solo en pantalla, nunca se guardan) ---------- */
@@ -411,9 +416,9 @@ function viewEntries() { return isDemo() ? DEMO : state.entries; }
 
 /* ---------- toast ---------- */
 var toastTimer = null;
-function toast(msg) {
+function toast(msg, ms) {
   var el = $('toast'); el.textContent = msg; el.hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 3200);
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, ms || 3200);
 }
 
 /* ---------- render: cabecera, lista, estadísticas ---------- */
@@ -757,14 +762,14 @@ $('editSave').addEventListener('click', function () {
   if (kg === null) { err.textContent = 'Escribe un peso entre 20 y 400 kg.'; err.hidden = false; return; }
   if (!isFinite(t)) { err.textContent = 'La fecha y la hora no son válidas.'; err.hidden = false; return; }
   var e = state.entries.find(function (x) { return x.id === editing; });
-  if (e) { e.kg = kg; e.t = t; e.u = Date.now(); state.entries.sort(function (a, b) { return a.t - b.t; }); commit(); toast('Registro actualizado'); }
+  if (e) { e.kg = kg; e.t = t; e.u = Date.now(); state.entries.sort(function (a, b) { return a.t - b.t; }); commit('Registro actualizado'); }
   $('editDlg').close();
 });
 $('editDelete').addEventListener('click', function () {
   if (!delArmed) { delArmed = true; this.textContent = 'Toca de nuevo para eliminar'; return; }
   state.entries = state.entries.filter(function (x) { return x.id !== editing; });
   state.deleted.push(editing); state.deleted = state.deleted.slice(-1000);
-  commit(); toast('Registro eliminado'); $('editDlg').close();
+  commit('Registro eliminado'); $('editDlg').close();
 });
 
 /* ---------- exportar CSV ---------- */
@@ -798,16 +803,18 @@ $('importFile').addEventListener('change', function () {
   var f = this.files && this.files[0], input = this; if (!f) return;
   var rd = new FileReader();
   rd.onload = function () {
-    var n = 0, have = new Set(state.entries.map(function (e) { return e.t + '|' + e.kg; }));
+    // El CSV solo llega hasta el minuto: se compara por minuto y peso para no duplicar lo ya apuntado.
+    var key = function (t, kg) { return Math.floor(t / 6e4) + '|' + kg; };
+    var n = 0, have = new Set(state.entries.map(function (e) { return key(e.t, e.kg); }));
     String(rd.result).replace(/^\uFEFF/, '').split(/\r?\n/).forEach(function (ln) {
       var m = ln.trim().match(/^(\d{4})-(\d{2})-(\d{2});(\d{2}):(\d{2});(\d{2,3}(?:[.,]\d{1,2})?)$/);
       if (!m) return;
       var t = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime(), kg = checkKg(parseFloat(m[6].replace(',', '.')));
-      if (kg === null || !isFinite(t) || have.has(t + '|' + kg)) return;
-      state.entries.push({id: 'i' + t.toString(36) + n, t: t, kg: kg, u: Date.now()}); have.add(t + '|' + kg); n++;
+      if (kg === null || !isFinite(t) || have.has(key(t, kg))) return;
+      state.entries.push({id: 'i' + t.toString(36) + n, t: t, kg: kg, u: Date.now()}); have.add(key(t, kg)); n++;
     });
-    if (n) { state.entries.sort(function (a, b) { return a.t - b.t; }); commit(); }
-    toast(n ? 'Importados ' + n + ' registros' : 'No he encontrado registros nuevos en ese archivo');
+    if (n) { state.entries.sort(function (a, b) { return a.t - b.t; }); commit('Importados ' + n + (n === 1 ? ' registro' : ' registros')); }
+    else toast('No he encontrado registros nuevos en ese archivo');
     input.value = '';
   };
   rd.readAsText(f);
