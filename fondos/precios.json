@@ -628,10 +628,14 @@
     [
      "2026-12-23",
      44882.42
+    ],
+    [
+     "2026-12-27",
+     44896.36
     ]
    ],
    "nombre": "Groupama Trésorerie IC",
-   "fuente": "finect",
+   "fuente": "ft",
    "moneda": "EUR"
   },
   "IE00BH65QK91": {
@@ -2553,5 +2557,5 @@
    "moneda": "EUR"
   }
  },
- "actualizado": "2026-12-25T09:31:56+00:00"
+ "actualizado": "2026-12-27T10:53:24+00:00"
 }
