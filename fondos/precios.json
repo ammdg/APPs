@@ -967,10 +967,14 @@
     [
      "2026-12-28",
      105.3104
+    ],
+    [
+     "2026-12-29",
+     105.28
     ]
    ],
    "nombre": "Vanguard Global Short-Term Bond Index Inv EUR Hedged Acc",
-   "fuente": "yahoo",
+   "fuente": "ft",
    "moneda": "EUR"
   },
   "LU1694789451": {
@@ -1301,7 +1305,7 @@
     ]
    ],
    "nombre": "DNCA Invest Alpha Bonds A EUR",
-   "fuente": "yahoo",
+   "fuente": "quefondos",
    "moneda": "EUR"
   },
   "LU1598719752": {
@@ -1952,10 +1956,14 @@
     [
      "2026-12-28",
      442.3302
+    ],
+    [
+     "2026-12-29",
+     442.97
     ]
    ],
    "nombre": "Vanguard Global Small-Cap Index Fund EUR Acc",
-   "fuente": "yahoo",
+   "fuente": "ft",
    "moneda": "EUR"
   },
   "IE000QAZP7L2": {
@@ -2582,12 +2590,16 @@
     [
      "2026-12-23",
      377.09
+    ],
+    [
+     "2026-12-28",
+     377.21
     ]
    ],
    "nombre": "Robeco QI EM Active Equities D EUR",
-   "fuente": "finect",
+   "fuente": "quefondos",
    "moneda": "EUR"
   }
  },
- "actualizado": "2026-12-30T03:45:33+00:00"
+ "actualizado": "2026-12-30T11:17:08+00:00"
 }
