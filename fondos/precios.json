@@ -1302,10 +1302,14 @@
     [
      "2026-12-28",
      134.38
+    ],
+    [
+     "2026-12-29",
+     134.35
     ]
    ],
    "nombre": "DNCA Invest Alpha Bonds A EUR",
-   "fuente": "quefondos",
+   "fuente": "ft",
    "moneda": "EUR"
   },
   "LU1598719752": {
@@ -1629,10 +1633,14 @@
     [
      "2026-12-28",
      182.29
+    ],
+    [
+     "2026-12-29",
+     183.45
     ]
    ],
    "nombre": "Cobas International Fund-P Acc EUR",
-   "fuente": "yahoo",
+   "fuente": "ft",
    "moneda": "EUR"
   },
   "IE00B42W4L06": {
@@ -2594,12 +2602,16 @@
     [
      "2026-12-28",
      377.21
+    ],
+    [
+     "2026-12-29",
+     379.12
     ]
    ],
    "nombre": "Robeco QI EM Active Equities D EUR",
-   "fuente": "quefondos",
+   "fuente": "ft",
    "moneda": "EUR"
   }
  },
- "actualizado": "2026-12-30T11:17:08+00:00"
+ "actualizado": "2026-12-30T18:29:34+00:00"
 }
