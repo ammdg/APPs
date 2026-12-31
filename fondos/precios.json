@@ -979,10 +979,14 @@
     [
      "2026-12-29",
      105.2778
+    ],
+    [
+     "2026-12-30",
+     105.32
     ]
    ],
    "nombre": "Vanguard Global Short-Term Bond Index Inv EUR Hedged Acc",
-   "fuente": "finect",
+   "fuente": "ft",
    "moneda": "EUR"
   },
   "LU1694789451": {
@@ -1976,10 +1980,14 @@
     [
      "2026-12-29",
      442.9662
+    ],
+    [
+     "2026-12-30",
+     440.99
     ]
    ],
    "nombre": "Vanguard Global Small-Cap Index Fund EUR Acc",
-   "fuente": "finect",
+   "fuente": "ft",
    "moneda": "EUR"
   },
   "IE000QAZP7L2": {
@@ -2625,5 +2633,5 @@
    "moneda": "EUR"
   }
  },
- "actualizado": "2026-12-31T00:04:12+00:00"
+ "actualizado": "2026-12-31T06:19:42+00:00"
 }
