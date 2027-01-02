@@ -409,6 +409,16 @@
       "id": "deodorant",
       "nombre": "Deodorant",
       "categoria": "Personal care"
+    },
+    {
+      "id": "paracetamol-1g",
+      "nombre": "Paracetamol 1 g",
+      "categoria": "Pharmacy"
+    },
+    {
+      "id": "biodramina-sin-cafeina-adultos",
+      "nombre": "Biodramina sin cafeína adultos",
+      "categoria": "Pharmacy"
     }
   ]
 }
