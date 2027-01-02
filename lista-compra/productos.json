@@ -311,16 +311,6 @@
       "categoria": "Frozen"
     },
     {
-      "id": "water",
-      "nombre": "Water",
-      "categoria": "Drinks"
-    },
-    {
-      "id": "orange-juice",
-      "nombre": "Orange juice",
-      "categoria": "Drinks"
-    },
-    {
       "id": "beer",
       "nombre": "Beer",
       "categoria": "Drinks"
